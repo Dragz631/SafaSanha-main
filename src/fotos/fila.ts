@@ -3,7 +3,7 @@
  * fechar a aba, ficar sem internet ou acabar a bateria não perde nada. Mora no IndexedDB (o localStorage não aguenta foto).
  */
 import { useSyncExternalStore } from 'react';
-import { type FotoGuardada, type RespostaDaFoto, type TipoFoto, depoisDaFalha, depoisDaResposta } from './tipos';
+import { type FotoGuardada, type RespostaDaFoto, type TipoFoto, depoisDaFalha, depoisDaResposta, idSoDoCelular } from './tipos';
 
 export interface Gaveta {
   todas(): Promise<FotoGuardada[]>;
@@ -78,6 +78,8 @@ export function criarFila(gaveta: Gaveta, agora: () => number = Date.now) {
     })
     .catch(() => undefined);
 
+  /** id do celular → id do HUB: a foto tirada bem na hora da troca também acha o dono. */
+  const idNovo = new Map<string, string>();
   const fila = {
     pronta,
     assinar: (o: () => void) => (ouvintes.add(o), () => void ouvintes.delete(o)),
@@ -87,9 +89,10 @@ export function criarFila(gaveta: Gaveta, agora: () => number = Date.now) {
     async guardar(f: { ajudanteId: string; pacotes: string[]; tipos: TipoFoto[]; arquivo: Blob; concluida: boolean }): Promise<FotoGuardada> {
       await pronta;
       const t = agora();
+      const pacotes = f.pacotes.map((p) => idNovo.get(p) ?? p);
       const nova: FotoGuardada = {
         id: `${t}-${Math.random().toString(36).slice(2, 10)}`,
-        ajudanteId: f.ajudanteId, pacotes: f.pacotes, deQuem: f.pacotes, tipos: f.tipos, arquivo: f.arquivo,
+        ajudanteId: f.ajudanteId, pacotes, deQuem: pacotes, tipos: f.tipos, arquivo: f.arquivo,
         tiradaEm: new Date(t).toISOString(), estado: f.concluida ? 'na_fila' : 'rascunho', tentativas: 0, proximaEm: 0, aviso: null,
       };
       await trocar(nova);
@@ -106,6 +109,13 @@ export function criarFila(gaveta: Gaveta, agora: () => number = Date.now) {
         await trocar({ ...f, deQuem: meus, pacotes: meus, estado: 'na_fila', proximaEm: 0 });
       }
     },
+    /** O HUB deu o id dele ao pacote da etiqueta: as fotos passam a ser desse id. */
+    async trocarPacote(de: string, para: string) {
+      await pronta;
+      idNovo.set(de, para);
+      const t = (l: string[]) => l.map((p) => (p === de ? para : p));
+      for (const f of fotos.filter((x) => x.deQuem.includes(de))) await trocar({ ...f, deQuem: t(f.deQuem), pacotes: t(f.pacotes) });
+    },
     /** A entrega virou insucesso ou voltou para pendente: a foto que ainda não foi não prova mais nada. */
     async descartar(pacotes: string[]) {
       await pronta;
@@ -121,7 +131,7 @@ export function criarFila(gaveta: Gaveta, agora: () => number = Date.now) {
       let foram = 0;
       try {
         for (;;) {
-          const f = fotos.find((x) => x.estado === 'na_fila' && x.ajudanteId === ajudanteId && x.arquivo && (op.jaEHora || x.proximaEm <= agora()));
+          const f = fotos.find((x) => x.estado === 'na_fila' && x.ajudanteId === ajudanteId && x.arquivo && !x.pacotes.some(idSoDoCelular) && (op.jaEHora || x.proximaEm <= agora()));
           if (!f?.arquivo) break;
           enviando = f.id;
           avisar();

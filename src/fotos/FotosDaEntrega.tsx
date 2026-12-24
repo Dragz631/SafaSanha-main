@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import type { DeliveryData } from '../types';
 import { type AlvoDaFoto, Aviao, Camera, Certo, Maquina, X, useMiniatura } from './Camera';
 import { useFotos } from './fila';
-import { type FotoGuardada, idNoHub, provaDoPacote } from './tipos';
+import { type FotoGuardada, donoDaFoto, idNoHub, provaDoPacote } from './tipos';
 import './fotos.css';
 
 const entregue = (d: DeliveryData) => d.status === 'entregue' || d.status === 'concluido';
@@ -24,9 +24,9 @@ export function FotosDaEntrega({ entregas, concluida, abrirSozinha = false }: { 
   const { fotos } = useFotos();
   const prova = useProva(entregas);
   const [camera, setCamera] = useState(false);
-  const chave = doHub.map((d) => idNoHub(d)).join();
+  const chave = doHub.map((d) => d.id_entrega).join(); // o id do HUB pode chegar com a tela aberta; o do celular não muda
   useEffect(() => {
-    if (abrirSozinha && chave && !prova.alguma) setCamera(true);
+    if (abrirSozinha && chave && !prova.completa) setCamera(true);
     // só na abertura: fechar a câmera sem foto é uma escolha
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abrirSozinha, chave]);
@@ -43,7 +43,7 @@ export function FotosDaEntrega({ entregas, concluida, abrirSozinha = false }: { 
       ) : (
         <button type="button" className="fde-mais" onClick={() => setCamera(true)}>Trocar ou tirar mais uma</button>
       )}
-      {camera && <Camera alvos={doHub.map(alvo)} ajudanteId={doHub[0].hub!.ajudante_id} concluida={concluida} onFechar={() => setCamera(false)} />}
+      {camera && <Camera alvos={doHub.map(alvo)} ajudanteId={donoDaFoto(doHub[0])} concluida={concluida} onFechar={() => setCamera(false)} />}
     </section>
   );
 }
@@ -116,7 +116,7 @@ export function AvisoDasFotos({ entregas }: { entregas: DeliveryData[] }) {
         </div>,
         document.body,
       )}
-      {camera && <Camera alvos={[alvo(camera)]} ajudanteId={camera.hub!.ajudante_id} concluida onFechar={() => setCamera(null)} />}
+      {camera && <Camera alvos={[alvo(camera)]} ajudanteId={donoDaFoto(camera)} concluida onFechar={() => setCamera(null)} />}
     </>
   );
 }

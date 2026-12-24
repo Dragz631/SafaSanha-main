@@ -5,7 +5,7 @@ import type { DeliveryData } from '../types';
 import { closeCurrentDeliveryDay } from '../utils/historyHelper';
 import { Folha, Traco, plural } from './pecas';
 
-export function FecharDia({ pacotes, onFechar, onFechado }: { pacotes: DeliveryData[]; onFechar: () => void; onFechado: (r: { amanha: DeliveryData[]; entregues: number; sobraram: number }) => void }) {
+export function FecharDia({ pacotes, aCaminho, onFechar, onFechado }: { pacotes: DeliveryData[]; /** Etiquetas que o HUB ainda não recebeu: fechar agora perderia a baixa delas. */ aCaminho: number; onFechar: () => void; onFechado: (r: { amanha: DeliveryData[]; entregues: number; sobraram: number }) => void }) {
   const [amanha, setAmanha] = useState(true);
   const [erro, setErro] = useState(false);
   const entregues = pacotes.filter(statusEntregue).length;
@@ -27,7 +27,8 @@ export function FecharDia({ pacotes, onFechar, onFechado }: { pacotes: DeliveryD
           </div>
         )}
         {erro && <p role="alert" className="rt-aviso" style={{ margin: 0 }}>O celular está sem espaço e não guardou o histórico. Nada foi apagado. Libere espaço e tente de novo.</p>}
-        <button type="button" className="rt-forte" onClick={fechar} disabled={pacotes.length === 0}><Traco d="certo" />Fechar o dia</button>
+        {aCaminho > 0 && <p role="status" className="rt-aviso" style={{ margin: 0 }}>{aCaminho === 1 ? 'Uma etiqueta ainda está' : `${aCaminho} etiquetas ainda estão`} indo para o HUB. Assim que chegar, o botão libera. Precisa de internet.</p>}
+        <button type="button" className="rt-forte" onClick={fechar} disabled={pacotes.length === 0 || aCaminho > 0}><Traco d="certo" />Fechar o dia</button>
       </div>
     </Folha>
   );

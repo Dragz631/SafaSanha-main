@@ -171,6 +171,9 @@ export type Guardados = Record<
   { ajudante: AjudanteHub; pacotes: DeliveryData[]; saida: ItemSaida[]; memoria?: MemoriaOperacional }
 >;
 
+/** De quem é o pacote: da carga do HUB, ou da etiqueta que ele fotografou e o HUB ainda não recebeu. */
+const donoDoPacote = (d: DeliveryData): string | undefined => d.hub?.ajudante_id ?? d.etiqueta?.ajudante_id;
+
 /**
  * Encerra a sessão: os pacotes de carga e a fila de eventos do ajudante saem da tela e ficam guardados
  * com ele (nada é apagado). Pacotes cadastrados à mão no Street não são afetados.
@@ -182,11 +185,11 @@ export function encerrarSessao(
   guardados: Guardados,
   memoria?: MemoriaOperacional,
 ): { deliveries: DeliveryData[]; saida: ItemSaida[]; guardados: Guardados } {
-  const dele = deliveries.filter((d) => d.hub?.ajudante_id === sessao.id);
+  const dele = deliveries.filter((d) => donoDoPacote(d) === sessao.id);
   const anterior = guardados[sessao.id];
   const idsDele = new Set(dele.map((d) => d.id_entrega));
   return {
-    deliveries: deliveries.filter((d) => d.hub?.ajudante_id !== sessao.id),
+    deliveries: deliveries.filter((d) => donoDoPacote(d) !== sessao.id),
     saida: [],
     guardados: {
       ...guardados,
@@ -206,7 +209,7 @@ export function iniciarSessao(
   deliveries: DeliveryData[],
   guardados: Guardados,
 ): { deliveries: DeliveryData[]; saida: ItemSaida[]; guardados: Guardados; memoria: MemoriaOperacional | null } {
-  const outros = deliveries.filter((d) => d.hub && d.hub.ajudante_id !== ajudante.id);
+  const outros = deliveries.filter((d) => donoDoPacote(d) && donoDoPacote(d) !== ajudante.id);
   if (outros.length > 0) {
     throw new Error(`há ${outros.length} pacote(s) de carga de outro ajudante na tela: encerre a sessão dele antes`);
   }
@@ -426,6 +429,9 @@ export function semEncaixe(carga: DocumentoCarga, noAparelho: DeliveryData[]): n
   }).length;
 }
 
+export const nasceuDaEtiqueta = (p: PacoteCarga, noAparelho: DeliveryData[]): boolean =>
+  noAparelho.some((d) => d.etiqueta && !d.hub && d.etiqueta.transportadora === p.transportadora && d.codigo_pacote === p.codigo);
+
 /**
  * Converte a carga em pacotes do Street, pulando os que já estão no aparelho.
  * O destino vem do HUB (mesma regra); sem destino no HUB, o Street resolve pela própria memória
@@ -479,6 +485,11 @@ export function receberCarga(
   for (const p of carga.pacotes) {
     if (vistos.has(p.hub_pacote_id)) continue;
     vistos.add(p.hub_pacote_id);
+    // Este nasceu da etiqueta aqui no celular e o HUB já sabe: o vínculo está a caminho, não é pacote novo.
+    if (!existentes.has(p.hub_pacote_id) && nasceuDaEtiqueta(p, noAparelho)) {
+      jaNoAparelho++;
+      continue;
+    }
     const ja = existentes.get(p.hub_pacote_id);
     if (ja) {
       jaNoAparelho++;
@@ -545,12 +556,14 @@ export function detectarEventos(antes: DeliveryData[], depois: DeliveryData[], s
     if (!d.hub || (sessaoId && d.hub.ajudante_id !== sessaoId)) continue;
     const a = anterior.get(d.id_entrega);
     if (!a) continue; // acabou de chegar (carga ou sessão retomada): nada aconteceu agora
+    // Entregue antes de o HUB conhecer o pacote (etiqueta lida sem internet): o desfecho conta no momento do vínculo.
+    const semHubAntes = !a.hub;
     const base = {
       carga_id: d.hub.carga_id,
       hub_pacote_id: d.hub.pacote_id,
       codigo: d.codigo_pacote.replace(/^#/, ''),
     };
-    if (statusEntregue(d) && !statusEntregue(a)) {
+    if (statusEntregue(d) && (semHubAntes || !statusEntregue(a))) {
       const quando = d.data_hora_entrega || d.data_hora;
       eventos.push({
         ...base,
@@ -560,7 +573,7 @@ export function detectarEventos(antes: DeliveryData[], depois: DeliveryData[], s
         recebedor: d.recebedor_tipo || d.recebedor_detalhes ? { tipo: d.recebedor_tipo || '', detalhes: d.recebedor_detalhes || '' } : null,
         ...(d.texto_registro ? { texto: d.texto_registro } : {}),
       });
-    } else if (d.status === 'insucesso' && a.status !== 'insucesso') {
+    } else if (d.status === 'insucesso' && (semHubAntes || a.status !== 'insucesso')) {
       eventos.push({
         ...base,
         id_evento: `${d.hub.pacote_id}:insucesso:${d.data_hora}`,

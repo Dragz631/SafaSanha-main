@@ -97,6 +97,8 @@ export interface DeliveryData {
     /** CAIXA oficial do HUB em que o pacote saiu (V0.5): vira o card do Street. */
     caixa?: { id: string; numero: string | null; nome: string; nomes_anteriores: string[] } | null;
   };
+  /** Nasceu da foto da etiqueta e o HUB ainda não sabe dele. Some quando o HUB confirma (aí existe `hub`). */
+  etiqueta?: { transportadora: 'jtexpress' | 'anjun' | 'jadlog' | 'correios' | 'outra'; ajudante_id: string; cep?: string; recusa?: string };
   /**
    * Card do Street onde o pacote foi ENCAIXADO (rua ou região já existente). Ausente = regra antiga
    * (rua escrita no pacote). Não altera o endereço original.

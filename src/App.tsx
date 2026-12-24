@@ -26,6 +26,7 @@ import {
   iniciarSessao,
   marcarExportados,
   montarDocumentoEventos,
+  nasceuDaEtiqueta,
   podeCarregar,
   receberCarga,
   reencaixar,
@@ -34,7 +35,7 @@ import {
   semEncaixe,
   validarCarga,
 } from './domain/cargaHub';
-import { memoriaVazia } from './domain/memoria';
+import { ehNomeGenerico, memoriaVazia } from './domain/memoria';
 import {
   gravarAjudanteDoAparelho,
   gravarApelidosRua,
@@ -56,7 +57,7 @@ import { AvisoDasFotos } from './fotos/FotosDaEntrega';
 import { ErroTransporte, gravarUrlHub, lerUrlHub, transporteHttp } from './utils/transporteHub';
 import { type DadosNovaConta, type SessaoConta, classificarErroConta } from './domain/conta';
 import type { RetornoLogin } from './components/LoginHub';
-import { cardsDeCaixa, contarPacotes, ehAreaManilha, pacotesDaRua, rotasDoDia, ruasDosPacotes, statusEntregue } from './domain/ruas';
+import { cardsDeCaixa, contarPacotes, ehAreaManilha, pacotesDaRua, rotasDoDia, ruaRealDoPacote, ruasDosPacotes, statusEntregue } from './domain/ruas';
 import { dataLocal } from './domain/data';
 import { chaveTexto } from './domain/texto';
 import { gravarJSON, lerJSON, useFalhasDeGravacao } from './utils/persistencia';
@@ -370,7 +371,8 @@ function Conteudo() {
   const buscarCargaHub = async (perfil = ajudanteHub, _lista = deliveries, automatico = false) => {
     if (!perfil || !transporte) return;
     // Uma busca por vez: login, 15 s, foco e visibilidade disparam quase juntos e se atropelavam (duas cargas "recebidas" no mesmo segundo).
-    if (buscandoCarga.current) return;
+    // E nunca junto com uma etiqueta a caminho: a resposta velha tiraria da tela o pacote que acabou de nascer.
+    if (buscandoCarga.current || contandoAoHub.current) return;
     buscandoCarga.current = true;
     try {
       // A pergunta automática leva a marca do que já chegou. Se sumiu pacote daqui (limpou a lista), pede tudo de novo.
@@ -398,9 +400,12 @@ function Conteudo() {
         return;
       }
       avisarRepasse(v.carga);
+      // Uma etiqueta recusada (estava com outro) chegou agora na carga dele: vale tentar o vínculo de novo.
+      const daCarga = (d: DeliveryData) => !!d.etiqueta?.recusa && v.carga.pacotes.some((p) => nasceuDaEtiqueta(p, [d]));
+      if (deliveriesRef.current.some(daCarga)) setDeliveries((l) => l.map((d) => (daCarga(d) ? { ...d, etiqueta: { ...d.etiqueta!, recusa: undefined } } : d)));
       const lista = deliveriesRef.current; // a lista de AGORA, não a de quando a busca começou
       const naTela = new Set(lista.map((d) => d.hub?.pacote_id).filter(Boolean));
-      const novos = v.carga.pacotes.filter((p) => !naTela.has(p.hub_pacote_id)).length;
+      const novos = v.carga.pacotes.filter((p) => !naTela.has(p.hub_pacote_id) && !nasceuDaEtiqueta(p, lista)).length;
       const retirados = retiradosDaCarga(v.carga, lista).remover.length;
       const paraEncaixar = semEncaixe(v.carga, lista);
       if (novos === 0 && retirados === 0 && paraEncaixar === 0) {
@@ -504,6 +509,44 @@ function Conteudo() {
     if (!transporte || !ajudanteHub || navigator.onLine === false) return;
     await filaDeFotos.enviar((f) => transporte.enviarFoto(f), ajudanteHub.id, { jaEHora });
   };
+  /**
+   * Pacotes que nasceram da foto da etiqueta: o HUB fica sabendo por trás, e a entrega nunca espera por isso.
+   * Os primeiros segundos são do "Desfazer". Recusa (está com outro ajudante, já entregue) aparece uma vez e não insiste.
+   */
+  const DESFAZER_MS = 6000;
+  const etiquetasPendentes = deliveries.filter((d) => d.etiqueta && !d.hub && !d.etiqueta.recusa).length;
+  const contandoAoHub = useRef(false);
+  const contarEtiquetasRef = useRef<() => Promise<void>>(async () => undefined);
+  contarEtiquetasRef.current = async () => {
+    if (!transporte || !ajudanteHub || contandoAoHub.current || buscandoCarga.current || navigator.onLine === false) return;
+    contandoAoHub.current = true;
+    try {
+      for (const d of deliveriesRef.current.filter((x) => x.etiqueta?.ajudante_id === ajudanteHub.id && !x.hub && !x.etiqueta.recusa && Date.now() - Date.parse(x.data_hora_entrada || x.data_hora) > DESFAZER_MS)) {
+        const e = d.etiqueta!;
+        try {
+          const r = await transporte.registrarEtiqueta({
+            ajudanteId: ajudanteHub.id, transportadora: e.transportadora, codigo: d.codigo_pacote,
+            dados: { destinatario: ehNomeGenerico(d.nome_destinatario) ? '' : d.nome_destinatario!, rua: ruaRealDoPacote(d), numero: d.numero_casa || '', complemento: d.complemento || '', cep: e.cep || '' },
+          });
+          await filaDeFotos.trocarPacote(d.id_entrega, r.pacote_id); // antes do vínculo: a entrega libera as fotos pelo id do HUB
+          setDeliveries((l) => l.map((x) => (x.id_entrega === d.id_entrega ? { ...x, etiqueta: undefined, hub: { pacote_id: r.pacote_id, transportadora: r.transportadora, carga_id: r.carga_id, carga_codigo: r.carga_codigo, ajudante_id: ajudanteHub.id } } : x)));
+        } catch (erro) {
+          const status = erro instanceof ErroTransporte ? erro.status : 0;
+          if (status !== 400 && status !== 409) break; // sem internet, HUB fora ou login vencido: tenta na próxima volta
+          const recusa = (erro as Error).message;
+          setDeliveries((l) => l.map((x) => (x.id_entrega === d.id_entrega ? { ...x, etiqueta: { ...e, recusa } } : x)));
+          setAvisoHub({ tipo: 'erro', texto: `${d.numero_casa}, ${d.nome_destinatario}: ${recusa}. Ficou só no seu celular.` });
+        }
+      }
+    } finally {
+      contandoAoHub.current = false;
+    }
+  };
+  useEffect(() => {
+    if (etiquetasPendentes === 0) return;
+    const t = setTimeout(() => void contarEtiquetasRef.current(), DESFAZER_MS + 300);
+    return () => clearTimeout(t);
+  }, [etiquetasPendentes, ajudanteHub, transporte]);
   const pendentesDeEnvio = saidaHub.filter((e) => !e.exportado_em).length;
   // Foto nova na fila, ou o HUB acabou de receber a entrega que ela esperava: tenta já.
   useEffect(() => {
@@ -524,6 +567,7 @@ function Conteudo() {
       buscarRef.current(undefined, undefined, true);
       enviarAutomaticoRef.current();
       void enviarFotosRef.current();
+      void contarEtiquetasRef.current();
     };
     const id = window.setInterval(tick, 15000);
     const aoVoltar = () => document.visibilityState === 'visible' && tick();
@@ -683,9 +727,13 @@ function Conteudo() {
   const handleAddBatchDeliveries = (novos: DeliveryData[]) => setDeliveries((prev) => [...novos, ...prev]);
 
   const handleUpdateDelivery = (updated: DeliveryData) =>
-    setDeliveries((prev) => prev.map((d) => (d.id_entrega === updated.id_entrega ? updated : d)));
+    // O vínculo com o HUB pode ter chegado enquanto a pessoa mexia: a cópia dela nunca o desfaz.
+    setDeliveries((prev) => prev.map((d) => (d.id_entrega !== updated.id_entrega ? d : d.hub && !updated.hub ? { ...updated, hub: d.hub, etiqueta: undefined } : updated)));
 
-  const handleDeleteDelivery = (id: string) => setDeliveries((prev) => prev.filter((d) => d.id_entrega !== id));
+  const handleDeleteDelivery = (id: string) => {
+    void filaDeFotos.descartar([id]); // foto de etiqueta de pacote desfeito não prova nada
+    setDeliveries((prev) => prev.filter((d) => d.id_entrega !== id));
+  };
 
   // Moedas de Ouro do Dia: cada pacote entregue soma 2 moedas
   const coinsToday = useMemo(() => deliveries.filter(statusEntregue).length * 2, [deliveries]);
@@ -760,6 +808,7 @@ function Conteudo() {
             onExcluir={handleDeleteDelivery}
             onAvisar={(texto) => setRecado({ tipo: 'ok', texto })}
             onFecharDia={() => setIsCloseDayModalOpen(true)}
+            hub={transporte && ajudanteHub ? { ajudanteId: ajudanteHub.id, consultar: (transportadora, codigo) => transporte.consultarEtiqueta({ ajudanteId: ajudanteHub.id, transportadora, codigo }).catch(() => null) } : null}
             guardando={guardando}
             onGuardando={setGuardando}
           />
@@ -796,6 +845,7 @@ function Conteudo() {
       {isCloseDayModalOpen && (
         <FecharDia
           pacotes={deliveries}
+          aCaminho={etiquetasPendentes}
           onFechar={() => setIsCloseDayModalOpen(false)}
           onFechado={(r) => {
             setDeliveries(r.amanha);

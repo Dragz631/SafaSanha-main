@@ -76,8 +76,13 @@ export function provaDoPacote(fotos: FotoGuardada[], pacoteHubId: string): Prova
   };
 }
 
-/** Só pacote que veio do HUB tem para onde mandar a foto. */
-export const idNoHub = (d: DeliveryData): string | null => d.hub?.pacote_id ?? null;
+/**
+ * Só pacote do HUB tem para onde mandar a foto. O que nasceu da etiqueta usa o id do celular até o HUB dar o dele
+ * (`trocarPacote` na fila); com esse id a foto espera e não é enviada.
+ */
+export const idNoHub = (d: DeliveryData): string | null => d.hub?.pacote_id ?? (d.etiqueta && !d.etiqueta.recusa ? d.id_entrega : null);
+export const donoDaFoto = (d: DeliveryData): string => d.hub?.ajudante_id ?? d.etiqueta!.ajudante_id;
+export const idSoDoCelular = (id: string) => id.startsWith('del_');
 
 /** Nitidez = o quanto as bordas são firmes (variância do Laplaciano) na parte do meio, em tons de cinza. */
 export function nitidez(cinza: Uint8ClampedArray | Uint8Array, largura: number, altura: number): number {

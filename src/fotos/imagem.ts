@@ -13,10 +13,10 @@ export interface FotoPronta {
 type Fonte = HTMLVideoElement | ImageBitmap;
 const tamanho = (f: Fonte) => (f instanceof HTMLVideoElement ? { l: f.videoWidth, a: f.videoHeight } : { l: f.width, a: f.height });
 
-export async function prepararFoto(fonte: Fonte): Promise<FotoPronta> {
+export async function prepararFoto(fonte: Fonte, lado = LADO_MAIOR): Promise<FotoPronta> {
   const { l, a } = tamanho(fonte);
   if (!l || !a) throw new Error('a câmera ainda não abriu');
-  const escala = Math.min(1, LADO_MAIOR / Math.max(l, a));
+  const escala = Math.min(1, lado / Math.max(l, a));
   const c = document.createElement('canvas');
   c.width = Math.round(l * escala);
   c.height = Math.round(a * escala);
@@ -35,10 +35,10 @@ export async function prepararFoto(fonte: Fonte): Promise<FotoPronta> {
 }
 
 /** Foto vinda da câmera do sistema ou da galeria, já na orientação certa. */
-export async function prepararArquivo(f: File): Promise<FotoPronta> {
+export async function prepararArquivo(f: File, lado = LADO_MAIOR): Promise<FotoPronta> {
   const b = await createImageBitmap(f, { imageOrientation: 'from-image' });
   try {
-    return await prepararFoto(b);
+    return await prepararFoto(b, lado);
   } finally {
     b.close();
   }

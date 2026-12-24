@@ -27,12 +27,13 @@ interface Props {
   onGuardar: (p: DeliveryData) => void;
   onDesfazer: (id: string) => void;
   onLote: () => void;
+  onEtiqueta: () => void;
   subRua: string;
   onSubRua: (s: string) => void;
   onFechar: () => void;
 }
 
-export function Guardar({ rua, ruas, pacotes, onRua, onGuardar, onDesfazer, onLote, subRua, onSubRua, onFechar }: Props) {
+export function Guardar({ rua, ruas, pacotes, onRua, onGuardar, onDesfazer, onLote, onEtiqueta, subRua, onSubRua, onFechar }: Props) {
   const { memoria, atualizar } = useMemoria();
   const [numero, setNumero] = useState('');
   const [complemento, setComplemento] = useState('');
@@ -99,6 +100,7 @@ export function Guardar({ rua, ruas, pacotes, onRua, onGuardar, onDesfazer, onLo
 
   return (
     <Folha titulo="Guardar pacote" cheia onFechar={onFechar}>
+      <button type="button" className="rt-forte rt-ler" onClick={onEtiqueta}><Traco d="camera" />Foto da etiqueta</button>
       <div className="rt-ruas" ref={tira} role="group" aria-label="Rua">
         {lista.map((r) => <button key={r} type="button" aria-current={chaveTexto(r) === chaveTexto(rua)} onClick={() => onRua(r)}>{r.replace(/^Rua /, '')}</button>)}
       </div>

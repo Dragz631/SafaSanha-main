@@ -2,10 +2,11 @@
  * CÂMERA DA ENTREGA — dentro do app. A câmera do celular faria a página ser fechada em aparelho com pouca memória, e a foto
  * se perderia. Aqui é um toque por foto: a câmera já sabe qual é a próxima e a foto é guardada no instante do clique.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { filaDeFotos, useFotos } from './fila';
 import { type FotoPronta, prepararArquivo, prepararFoto } from './imagem';
+import { useCamera } from './useCamera';
 import { NITIDEZ_MINIMA, type TipoFoto, provaDoPacote } from './tipos';
 import './fotos.css';
 
@@ -39,11 +40,7 @@ function passosQueFaltam(alvos: AlvoDaFoto[], tem: (id: string) => Record<TipoFo
 }
 
 export function Camera({ alvos, ajudanteId, concluida, onFechar }: { alvos: AlvoDaFoto[]; ajudanteId: string; concluida: boolean; onFechar: () => void }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [fluxo, setFluxo] = useState<MediaStream | null>(null);
-  const [semCamera, setSemCamera] = useState<string | null>(null);
-  const [pronta, setPronta] = useState(false);
-  const [luz, setLuz] = useState<boolean | null>(null);
+  const { video, semCamera, pronta, onPronta, luz, acender } = useCamera();
   const [junta, setJunta] = useState(false);
   const [entrada, setEntrada] = useState(false);
   const [duvida, setDuvida] = useState<{ foto: FotoPronta; passo: Passo; url: string } | null>(null);
@@ -58,32 +55,6 @@ export function Camera({ alvos, ajudanteId, concluida, onFechar }: { alvos: Alvo
   const passo: Passo | undefined = entrada
     ? { tipos: ['entrada'], pacotes: alvos.map((a) => a.hubId), titulo: 'Entrada', dica: 'A porta ou o número da casa' }
     : passos[0];
-
-  useEffect(() => {
-    let vivo = true;
-    let meu: MediaStream | null = null;
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setSemCamera('Este navegador não abre a câmera aqui dentro.');
-      return;
-    }
-    navigator.mediaDevices
-      .getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } })
-      .then((s) => {
-        meu = s;
-        if (!vivo) return s.getTracks().forEach((t) => t.stop());
-        setFluxo(s);
-        const c = s.getVideoTracks()[0]?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
-        if (c?.torch) setLuz(false);
-      })
-      .catch((e: Error) => vivo && setSemCamera(e.name === 'NotAllowedError' ? 'A câmera está bloqueada para o Street. Libere no cadeado do endereço, ou use a câmera do celular.' : 'A câmera não abriu.'));
-    return () => {
-      vivo = false;
-      meu?.getTracks().forEach((t) => t.stop());
-    };
-  }, []);
-  useEffect(() => {
-    if (video.current && fluxo) video.current.srcObject = fluxo;
-  }, [fluxo]);
 
   // Tirou tudo o que faltava: a câmera sai da frente sozinha.
   const acabou = !passo && !duvida && !ocupada;
@@ -127,13 +98,6 @@ export function Camera({ alvos, ajudanteId, concluida, onFechar }: { alvos: Alvo
     URL.revokeObjectURL(duvida.url);
     setDuvida(null);
   };
-  const acender = async () => {
-    const t = fluxo?.getVideoTracks()[0];
-    if (!t || luz === null) return;
-    await t.applyConstraints({ advanced: [{ torch: !luz } as MediaTrackConstraintSet] }).catch(() => undefined);
-    setLuz(!luz);
-  };
-
   return createPortal(
     <div className="cam" role="dialog" aria-modal="true" aria-label="Fotos da entrega">
       <header>
@@ -152,7 +116,7 @@ export function Camera({ alvos, ajudanteId, concluida, onFechar }: { alvos: Alvo
             </label>
           </div>
         ) : (
-          <video ref={video} autoPlay playsInline muted onLoadedData={() => setPronta(true)} />
+          <video ref={video} autoPlay playsInline muted onLoadedData={onPronta} />
         )}
         {clique > 0 && <i key={clique} className="cam-pisca" aria-hidden="true" />}
         {passo && !duvida && (

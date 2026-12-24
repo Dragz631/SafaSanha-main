@@ -14,6 +14,7 @@ import { useMemoria } from '../state/MemoriaContext';
 import type { DeliveryData } from '../types';
 import { Corrigir } from './Corrigir';
 import { Entregar } from './Entregar';
+import { Etiqueta, type HubDaEtiqueta } from './Etiqueta';
 import { Guardar } from './Guardar';
 import { Lote } from './Lote';
 import { type AcoesDaParada, Parada, situacaoDoGrupo } from './Parada';
@@ -29,6 +30,8 @@ interface Props {
   onExcluir: (id: string) => void;
   onAvisar: (texto: string) => void;
   onFecharDia: () => void;
+  /** Perfil do HUB em uso: a etiqueta lida entra na rota dele. */
+  hub: HubDaEtiqueta | null;
   guardando: boolean;
   onGuardando: (v: boolean) => void;
 }
@@ -39,7 +42,7 @@ interface Secao {
   grupos: GrupoNumero[];
 }
 
-export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExcluir, onAvisar, onFecharDia, guardando, onGuardando }: Props) {
+export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExcluir, onAvisar, onFecharDia, hub, guardando, onGuardando }: Props) {
   const { memoria, atualizar } = useMemoria();
   const manilha = ehAreaManilha(rua);
   const [subRua, setSubRua] = useState('Rua Leão XIII');
@@ -51,6 +54,7 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
   const [entregando, setEntregando] = useState<{ l: DeliveryData[]; modo: 'entrega' | 'insucesso' } | null>(null);
   const [corrigindo, setCorrigindo] = useState<DeliveryData | null>(null);
   const [lote, setLote] = useState(false);
+  const [camera, setCamera] = useState(false);
   useEffect(() => {
     setEscolhida(null);
     setBusca('');
@@ -99,6 +103,9 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
     setEscolhida(null);
     setTimeout(() => document.querySelector('.rt-parada.aberta')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
   };
+
+  /** Folha aberta mostra o pacote de AGORA: enquanto ela está na tela o HUB pode confirmar a etiqueta dele. */
+  const vivos = useMemo(() => entregando?.l.map((x) => pacotes.find((p) => p.id_entrega === x.id_entrega) ?? x) ?? [], [entregando, pacotes]);
 
   const acoes: AcoesDaParada = {
     onEntregar: (p, modo) => setEntregando({ l: [p], modo }),
@@ -165,8 +172,9 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
       )}
 
       {guardando && (
-        <Guardar rua={rua} ruas={ruas} pacotes={pacotes} onRua={onRua} subRua={subRua} onSubRua={setSubRua} onGuardar={(p) => onAdicionar([p])} onDesfazer={onExcluir} onLote={() => { onGuardando(false); setLote(true); }} onFechar={() => onGuardando(false)} />
+        <Guardar rua={rua} ruas={ruas} pacotes={pacotes} onRua={onRua} subRua={subRua} onSubRua={setSubRua} onGuardar={(p) => onAdicionar([p])} onDesfazer={onExcluir} onEtiqueta={() => { onGuardando(false); setCamera(true); }} onLote={() => { onGuardando(false); setLote(true); }} onFechar={() => onGuardando(false)} />
       )}
+      {camera && <Etiqueta rua={rua} ruas={ruas} pacotes={pacotes} hub={hub} onGuardar={(p) => onAdicionar([p])} onFechar={() => setCamera(false)} />}
       {corrigindo && (
         <Corrigir
           p={corrigindo}
@@ -205,7 +213,7 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
       )}
       {entregando && (
         <Entregar
-          pacotes={entregando.l}
+          pacotes={vivos}
           modo={entregando.modo}
           destinoId={destinoIdDoPacote(entregando.l[0], daRua, memoria)}
           onFechar={() => setEntregando(null)}

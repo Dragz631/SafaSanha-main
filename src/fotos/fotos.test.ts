@@ -33,6 +33,18 @@ describe('fila de fotos', () => {
     expect(provaDoPacote([f], 'p1')).toMatchObject({ tem: { pacote: true, local: false }, completa: false, indo: false });
   });
 
+  it('pacote da etiqueta: a foto espera o HUB dar o id dele, inclusive a tirada bem na hora da troca', async () => {
+    const { fila, base } = cenario();
+    await fila.guardar({ ...base, pacotes: ['del_1'], tipos: ['pacote'], concluida: true });
+    expect(await fila.enviar(aceitaTudo, 'raul')).toBe(0);
+    await fila.trocarPacote('del_1', 'p1');
+    await fila.guardar({ ...base, pacotes: ['del_1'], tipos: ['local'], concluida: true });
+    const idas: string[][] = [];
+    expect(await fila.enviar(async (f) => { idas.push(f.pacotes); return aceitaTudo(f); }, 'raul')).toBe(2);
+    expect(idas).toEqual([['p1'], ['p1']]);
+    expect(provaDoPacote(fila.ver().fotos, 'p1').completa).toBe(true);
+  });
+
   it('sem internet nada se perde: espera cada vez mais, para de insistir nas outras e volta sozinha', async () => {
     const { fila, base, passa } = cenario();
     for (const p of ['p1', 'p2']) await fila.guardar({ ...base, pacotes: [p], tipos: ['pacote', 'local'], concluida: true });

@@ -18,6 +18,12 @@ export interface RespostaLogin {
   perfil: { id: string | null; nome: string; papel: PapelConta };
 }
 
+export interface CodigoDaEtiqueta {
+  ajudanteId: string;
+  transportadora: string;
+  codigo: string;
+}
+
 export interface TransporteHub {
   /** Conta nova: vai para o HUB como PENDENTE até o Hugo aprovar. */
   criarConta(dados: DadosNovaConta): Promise<{ situacao: string }>;
@@ -36,6 +42,10 @@ export interface TransporteHub {
   /** Foto da entrega: vai a imagem em si (sem base64), com os pacotes e os papéis dela no endereço. */
   enviarFoto(f: { ajudanteId: string; pacotes: string[]; tipos: TipoFoto[]; arquivo: Blob; tiradaEm: string }): Promise<RespostaDaFoto>;
   enviarEventos(doc: DocumentoEventos): Promise<{ aceitos: number; repetidos: number; recusados: { codigo: string; motivo: string }[] }>;
+  /** O HUB já conhece este código? */
+  consultarEtiqueta(e: CodigoDaEtiqueta): Promise<{ conhecido: boolean; dados: { destinatario: string; rua: string; numero: string; complemento: string } | null; impedimento: string | null }>;
+  /** Põe o pacote da etiqueta na rota do ajudante. Repetir não duplica. */
+  registrarEtiqueta(e: CodigoDaEtiqueta & { dados: Record<string, string> }): Promise<{ pacote_id: string; transportadora: string; codigo: string; carga_id: string; carga_codigo: string }>;
 }
 
 const CHAVE_URL = 'logiscan_street_hub_url_v0';
@@ -132,5 +142,7 @@ export function transporteHttp(baseUrl: string, cred: CredenciaisConta = { token
       return chamar(`/fotos?${q}`, f.arquivo);
     },
     enviarEventos: (doc) => chamar('/eventos', doc),
+    consultarEtiqueta: (e) => chamar('/etiquetas/consulta', e),
+    registrarEtiqueta: (e) => chamar('/etiquetas', e),
   };
 }

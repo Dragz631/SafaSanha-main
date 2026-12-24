@@ -93,6 +93,16 @@ textarea.rt-campo { height: auto; padding: 0.8rem 0.9rem; line-height: 1.5; resi
 .rt-tempo { display: grid; } .rt-tempo li { position: relative; padding: 0 0 1.2rem 1.7rem; line-height: 1.35; } .rt-tempo li::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 0.9rem; height: 0.9rem; border-radius: 3px; background: var(--papelao); z-index: 1; } .rt-tempo li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.45rem - 1px); top: 0.8rem; bottom: -0.2rem; width: 2px; background: var(--risco); }
 .rt-tempo .entrega_concluida::before { background: var(--verde); } .rt-tempo .tentativa_insucesso::before { background: var(--palha); } .rt-tempo time { display: block; color: var(--areia); font-size: 0.9rem; } .rt-tempo p { color: #cfd3c0; }
 
+.rt-ler { margin: 0 1rem 0.75rem; flex: none; }
+
+/* --- foto da etiqueta: a foto fica em cima, a ficha se preenche embaixo --- */
+.rt-etq { user-select: auto; -webkit-user-select: auto; } .rt-etq-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: rt-etq-foto 0.35s var(--sai); } @keyframes rt-etq-foto { from { transform: scale(1.12); opacity: 0.2; } }
+.rt-etq-luz { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 42%, rgb(220 242 74 / 0.55) 50%, transparent 58%); animation: rt-etq-luz 1.25s ease-in-out infinite alternate; } @keyframes rt-etq-luz { from { transform: translateY(-46%); } to { transform: translateY(46%); } }
+.rt-ficha { display: grid; gap: 0.65rem; padding: 0.9rem 1rem max(1rem, env(safe-area-inset-bottom)); background: var(--noite); border-radius: 18px 18px 0 0; margin-top: -1rem; position: relative; max-height: 72vh; overflow-y: auto; animation: rt-ficha 0.32s var(--sai); } @keyframes rt-ficha { from { transform: translateY(40%); } }
+.rt-ficha > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0.6rem; } .rt-ficha .rt-ficha-topo { display: flex; align-items: center; gap: 0.9rem; } .rt-ficha .rt-n { animation: rt-chega 0.3s var(--sai); } @keyframes rt-chega { from { transform: scale(0.7) rotate(-6deg); } }
+.rt-ficha label { display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--areia); } .rt-ficha input, .rt-ficha select { width: 100%; min-height: 3.1rem; padding: 0 0.85rem; border-radius: 12px; background: #070a08; color: var(--creme); font-size: 1.05rem; font-weight: 600; border: 1px solid var(--risco); }
+.rt-ficha .rt-botoes { display: flex; } .rt-ficha .rt-botoes .rt-forte { flex: 1; } .rt-ficha-aviso { font-size: 1.05rem; line-height: 1.4; }
+
 /* --- barra de baixo --- */
 .rt-nav { position: fixed; inset: auto 0 0; z-index: 35; background: var(--chao); border-top: 1px solid var(--risco); padding-bottom: env(safe-area-inset-bottom); }
 .rt-nav > div { max-width: 36rem; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 5.2rem 1fr 1fr; align-items: center; height: 4.4rem; }
