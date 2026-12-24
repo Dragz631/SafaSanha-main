@@ -349,7 +349,7 @@ export const QuickPackageScannerModal: React.FC<QuickPackageScannerModalProps> =
       {/* Topo / Header da Câmera */}
       <div className="bg-slate-900 text-white p-3 flex items-center justify-between z-10 border-b border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black">
+          <div className="w-8 h-8 rounded-xl bg-lime-500 text-slate-950 flex items-center justify-center font-black">
             <Camera className="w-4 h-4" />
           </div>
           <div>
@@ -449,7 +449,7 @@ export const QuickPackageScannerModal: React.FC<QuickPackageScannerModalProps> =
               type="button"
               onClick={() => handleCaptureAndReadAI()}
               disabled={isReadingLabel}
-              className="py-1.5 px-3 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-[11px] rounded-full shadow-lg flex items-center gap-1.5 cursor-pointer border border-white"
+              className="py-1.5 px-3 bg-lime-500 hover:bg-lime-400 active:scale-95 text-slate-950 font-black text-[11px] rounded-full shadow-lg flex items-center gap-1.5 cursor-pointer border border-white"
             >
               {isReadingLabel ? (
                 <>
@@ -468,7 +468,7 @@ export const QuickPackageScannerModal: React.FC<QuickPackageScannerModalProps> =
 
         {/* Toast Flutuante de Sucesso */}
         {successToast && (
-          <div className="absolute top-3 bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-xl text-xs font-black shadow-lg flex items-center gap-1.5 animate-bounce z-20">
+          <div className="absolute top-3 bg-lime-500 text-slate-950 px-3.5 py-1.5 rounded-xl text-xs font-black shadow-lg flex items-center gap-1.5 animate-bounce z-20">
             <CheckCircle2 className="w-4 h-4" />
             <span>{successToast}</span>
           </div>
@@ -492,7 +492,7 @@ export const QuickPackageScannerModal: React.FC<QuickPackageScannerModalProps> =
                 value={houseNumber}
                 onChange={(e) => setHouseNumber(e.target.value)}
                 placeholder="563"
-                className="w-full px-2 py-2 bg-slate-50 border-2 border-emerald-500 focus:border-emerald-600 rounded-xl text-xl font-black text-slate-900 focus:outline-none text-center"
+                className="w-full px-2 py-2 bg-slate-50 border-2 border-emerald-500 focus:border-lime-600 rounded-xl text-xl font-black text-slate-900 focus:outline-none text-center"
                 required
                 autoFocus
               />
@@ -508,7 +508,7 @@ export const QuickPackageScannerModal: React.FC<QuickPackageScannerModalProps> =
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Ex: Diego Vicente"
-                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 focus:border-emerald-600 rounded-xl text-xs font-bold text-slate-900 focus:outline-none"
+                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 focus:border-lime-600 rounded-xl text-xs font-bold text-slate-900 focus:outline-none"
               />
             </div>
           </div>
@@ -580,7 +580,7 @@ export const QuickPackageScannerModal: React.FC<QuickPackageScannerModalProps> =
               value={scannedCode}
               onChange={(e) => setScannedCode(e.target.value)}
               placeholder="#0001"
-              className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 focus:border-emerald-600 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none"
+              className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 focus:border-lime-600 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none"
             />
           </div>
 
@@ -596,7 +596,7 @@ export const QuickPackageScannerModal: React.FC<QuickPackageScannerModalProps> =
 
             <button
               type="submit"
-              className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-emerald-600/30 flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
+              className="flex-1 py-3 px-4 bg-lime-600 hover:bg-lime-500 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-md shadow-lime-600/30 flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
               <span>Salvar Pacote (Enter)</span>

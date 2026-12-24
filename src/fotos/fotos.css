@@ -1,0 +1,70 @@
+/* FOTOS DA ENTREGA — mesmas cores da Esteira do HUB: preto-esverdeado, creme e o limão do colete refletivo; verde só quando a foto chegou. */
+.cam, .sem-foto, .fde, .fde-selo, .aviso-fotos {
+  --noite: #0d110e; --aco: #202822; --risco: #364039; --creme: #f4efdf; --areia: #adb5a3; --sinal: #dcf24a; --tinta: #161c05; --verde: #86d39a; --sai: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cam svg, .fde svg, .fde-selo svg, .aviso-fotos svg, .sem-foto svg { width: 1.35em; height: 1.35em; flex: none; }
+
+/* --- câmera --- */
+.cam { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; background: #000; color: var(--creme); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cam > header { display: flex; align-items: center; gap: 0.75rem; padding: max(0.6rem, env(safe-area-inset-top)) 0.75rem 0.6rem; }
+.cam > header p { flex: 1; min-width: 0; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cam > header span { display: block; font-weight: 400; font-size: 0.85rem; color: var(--areia); overflow: hidden; text-overflow: ellipsis; }
+.cam > header button { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 10px; background: var(--aco); }
+.cam .ligada { background: var(--sinal) !important; color: var(--tinta) !important; }
+.cam-quadro { position: relative; overflow: hidden; background: #0a0907; }
+.cam-quadro video { width: 100%; height: 100%; object-fit: cover; }
+.cam-pisca { position: absolute; inset: 0; background: var(--creme); animation: cam-pisca 0.28s ease-out forwards; pointer-events: none; }
+@keyframes cam-pisca { from { opacity: 0.85; } to { opacity: 0; } }
+.cam-guia { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; display: grid; padding: 0.7rem 1rem; border-radius: 12px; background: rgb(13 17 14 / 0.86); animation: cam-chega 0.32s var(--sai); }
+.cam-guia strong { font-size: 1.35rem; font-weight: 800; line-height: 1.2; } .cam-guia span { color: #d3d6c3; }
+@keyframes cam-chega { from { transform: translateX(32px); opacity: 0; } }
+/* A moldura diz a distância: a etiqueta tem que encher o espaço entre os cantos. */
+.cam-guia.perto::before { content: ''; position: fixed; left: 9vw; right: 9vw; top: 17vh; height: 38vh; pointer-events: none; --c: var(--sinal); background: linear-gradient(var(--c) 0 0) 0 0 / 34px 4px, linear-gradient(var(--c) 0 0) 0 0 / 4px 34px, linear-gradient(var(--c) 0 0) 100% 0 / 34px 4px, linear-gradient(var(--c) 0 0) 100% 0 / 4px 34px, linear-gradient(var(--c) 0 0) 0 100% / 34px 4px, linear-gradient(var(--c) 0 0) 0 100% / 4px 34px, linear-gradient(var(--c) 0 0) 100% 100% / 34px 4px, linear-gradient(var(--c) 0 0) 100% 100% / 4px 34px; background-repeat: no-repeat; }
+.cam-duvida { position: absolute; inset: 0; background: #000; } .cam-duvida img { width: 100%; height: 100%; object-fit: contain; }
+.cam-duvida > div { position: absolute; inset: auto 0 0; display: grid; gap: 0.6rem; padding: 1.25rem 1rem 1rem; background: var(--noite); border-radius: 18px 18px 0 0; animation: cam-sobe 0.3s var(--sai); }
+.cam-duvida strong { font-size: 1.5rem; font-weight: 800; } .cam-duvida span { color: var(--areia); margin-top: -0.5rem; }
+@keyframes cam-sobe { from { transform: translateY(60%); } }
+.cam-duvida button, .cam-arquivo { min-height: 3.25rem; border-radius: 12px; background: var(--aco); font-weight: 700; display: grid; place-items: center; padding: 0 1rem; }
+.cam-forte, .cam-arquivo { background: var(--sinal) !important; color: var(--tinta); }
+.cam-arquivo { position: relative; } .cam-arquivo input { position: absolute; inset: 0; opacity: 0; }
+.cam-sem { height: 100%; display: grid; place-content: center; gap: 1.25rem; padding: 2rem; text-align: center; font-size: 1.1rem; }
+.cam-feito { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 800; background: rgb(13 17 14 / 0.8); animation: fde-surge 0.18s ease-out; }
+.cam-feito svg { width: 5.5rem; height: 5.5rem; padding: 1.1rem; border-radius: 50%; background: var(--verde); color: #0f2416; stroke-width: 3; animation: cam-bate 0.38s var(--sai); }
+@keyframes cam-bate { from { transform: scale(0.4) rotate(-25deg); } }
+@keyframes fde-surge { from { opacity: 0; } }
+.cam-erro { padding: 0.75rem 1rem; background: #2f3018; color: #efe3b4; font-weight: 600; }
+.cam footer { background: var(--noite); padding: 0.6rem 0.75rem max(0.9rem, env(safe-area-inset-bottom)); display: grid; gap: 0.6rem; }
+.cam-tira { display: flex; gap: 0.5rem; overflow-x: auto; min-height: 4.75rem; scrollbar-width: none; }
+.cam-tira li { flex: none; width: 4.25rem; } .cam-tira button, .cam-tira .falta { position: relative; width: 100%; height: 4.75rem; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--aco); color: var(--verde); }
+.cam-tira li:not(.falta) button { animation: cam-guarda 0.4s var(--sai); }
+@keyframes cam-guarda { from { transform: translate(35vw, -45vh) scale(3.2); opacity: 0.3; } }
+.cam-tira img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cam-tira span { position: absolute; inset: auto 0 0; font-size: 0.72rem; font-weight: 600; line-height: 1.15; padding: 0.2rem; background: rgb(13 17 14 / 0.82); color: var(--creme); text-align: center; }
+.cam-tira i { position: absolute; top: 3px; right: 3px; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: rgb(13 17 14 / 0.85); color: var(--creme); display: grid; place-items: center; } .cam-tira i svg { width: 0.85rem; height: 0.85rem; }
+.cam-tira .falta { width: 4.25rem; background: none; border: 2px dashed var(--risco); } .cam-tira .falta span { position: static; background: none; color: var(--areia); }
+.cam-controles { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; }
+.cam-controles button:not(.cam-disparo) { min-height: 3.25rem; border-radius: 12px; background: var(--aco); font-size: 0.9rem; font-weight: 600; line-height: 1.2; } .cam-controles button:disabled { opacity: 0.45; }
+.cam-disparo { width: 5.25rem; height: 5.25rem; border-radius: 50%; background: var(--sinal); border: 5px solid var(--noite); outline: 4px solid var(--creme); transition: transform 0.12s, background 0.12s; } .cam-disparo:active { transform: scale(0.88); background: #e9d9a0; } .cam-disparo:disabled { background: var(--risco); outline-color: var(--risco); }
+
+/* --- na tela da entrega --- */
+.fde { display: grid; gap: 0.6rem; }
+.fde ul { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+.fde li { flex: none; width: 5.5rem; display: grid; font-size: 0.8rem; line-height: 1.25; } .fde li > div { position: relative; height: 7rem; border-radius: 10px; overflow: hidden; background: var(--aco); display: grid; place-items: center; color: var(--verde); margin-bottom: 0.25rem; }
+.fde li img { width: 100%; height: 100%; object-fit: cover; } .fde li b { font-weight: 700; color: var(--creme); } .fde li span { color: var(--areia); } .fde .enviada span { color: var(--verde); } .fde .recusada span, .fde li em { color: #e9d9a0; font-style: normal; }
+.fde li i { position: absolute; inset: auto 0 0; height: 5px; background: linear-gradient(90deg, transparent, var(--sinal), transparent) 0 / 60% 100% no-repeat; animation: fde-corre 0.9s linear infinite; }
+@keyframes fde-corre { from { background-position: -80% 0; } to { background-position: 280% 0; } }
+.fde-tirar { min-height: 3.75rem; border-radius: 14px; background: var(--sinal); color: var(--tinta); font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 0.6rem; } .fde-tirar:active { background: #eafb86; }
+.fde-mais { min-height: 2.75rem; border-radius: 12px; color: var(--areia); font-weight: 600; font-size: 0.9rem; border: 1px solid var(--risco); }
+.fde-selo { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; padding: 0.1rem 0.4rem; } .fde-selo.falta { background: var(--sinal); color: var(--tinta); } .fde-selo.indo { color: var(--sinal); } .fde-selo.foi { color: var(--verde); }
+.fde-selo.indo svg, .aviso-fotos .indo svg { animation: fde-voa 1.4s var(--sai) infinite; }
+@keyframes fde-voa { 0% { transform: translate(-3px, 3px); opacity: 0.2; } 45%, 60% { transform: none; opacity: 1; } 100% { transform: translate(6px, -6px); opacity: 0; } }
+
+/* --- aviso que anda junto --- */
+.aviso-fotos { position: fixed; z-index: 40; left: 50%; bottom: max(0.9rem, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; background: var(--aco); color: var(--creme); font-weight: 700; font-size: 0.95rem; white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / 0.55); animation: cam-sobe 0.35s var(--sai); }
+.aviso-fotos > * { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.75rem 1rem; } .aviso-fotos button { background: var(--sinal); color: var(--tinta); }
+.sem-foto { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; background: rgb(5 8 6 / 0.75); color: var(--creme); }
+.sem-foto > div { background: var(--noite); border-radius: 20px 20px 0 0; padding: 1rem 1rem max(1.25rem, env(safe-area-inset-bottom)); max-height: 82dvh; overflow: auto; animation: cam-sobe 0.32s var(--sai); max-width: 36rem; width: 100%; margin: 0 auto; }
+.sem-foto header { display: flex; justify-content: space-between; align-items: center; } .sem-foto h2 { font-size: 1.35rem; font-weight: 800; } .sem-foto header button { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; } .sem-foto p { color: var(--areia); margin-bottom: 0.75rem; }
+.sem-foto li button { width: 100%; min-height: 3.75rem; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; column-gap: 0.75rem; border-top: 1px solid var(--risco); padding: 0.5rem 0.25rem; } .sem-foto li span { grid-row: 2; color: var(--areia); font-size: 0.9rem; } .sem-foto li svg { grid-area: 1 / 2 / 3; color: var(--sinal); width: 1.75rem; height: 1.75rem; }
+@media (min-width: 700px) { .cam { max-width: 30rem; margin: 0 auto; } }
+@media (prefers-reduced-motion: reduce) { .cam *, .fde *, .fde-selo *, .aviso-fotos, .aviso-fotos *, .sem-foto * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }

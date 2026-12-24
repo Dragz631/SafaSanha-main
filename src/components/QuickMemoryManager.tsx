@@ -189,7 +189,7 @@ export const QuickMemoryManager: React.FC<QuickMemoryManagerProps> = ({
                   setSelectedSubStreet('todas');
                 }}
                 className={`h-8 px-2 rounded-lg text-xs font-black flex items-center justify-center gap-1 ${
-                  manilhaCategory === id ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-400'
+                  manilhaCategory === id ? 'bg-lime-600 text-slate-950' : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 {id === 'todas' && <Compass className="w-3.5 h-3.5" />}
@@ -214,7 +214,7 @@ export const QuickMemoryManager: React.FC<QuickMemoryManagerProps> = ({
                   type="button"
                   onClick={() => setSelectedSubStreet(st.name)}
                   className={`h-7 px-2.5 rounded-lg text-xs font-bold shrink-0 flex items-center gap-1.5 ${
-                    selectedSubStreet === st.name ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                    selectedSubStreet === st.name ? 'bg-lime-600 text-slate-950' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                   }`}
                   title={`${st.name} (${subStreetCounts[st.name] || 0} destinos salvos)`}
                 >
@@ -234,7 +234,7 @@ export const QuickMemoryManager: React.FC<QuickMemoryManagerProps> = ({
             <button type="button" onClick={() => setStatusFilter('todas')} className={`${chipBase} ${statusFilter === 'todas' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'}`}>
               Todas ({allSaved.length})
             </button>
-            <button type="button" onClick={() => setStatusFilter('na_rota')} className={`${chipBase} flex items-center gap-1 ${statusFilter === 'na_rota' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/60'}`}>
+            <button type="button" onClick={() => setStatusFilter('na_rota')} className={`${chipBase} flex items-center gap-1 ${statusFilter === 'na_rota' ? 'bg-lime-600 text-slate-950 border-emerald-600' : 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/60'}`}>
               <Check className="w-3 h-3 stroke-[3]" />
               <span>Na Rota ({totalInRoute})</span>
             </button>
@@ -252,7 +252,7 @@ export const QuickMemoryManager: React.FC<QuickMemoryManagerProps> = ({
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder={isManilhaActive ? 'Buscar por número, morador, local ou via...' : 'Buscar número, morador ou local salvo...'}
-              className="w-full h-10 pl-10 pr-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 rounded-xl text-xs font-bold focus:outline-none focus:border-emerald-500 border border-slate-200 dark:border-slate-800"
+              className="w-full h-10 pl-10 pr-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 rounded-xl text-xs font-bold focus:outline-none focus:border-lime-500 border border-slate-200 dark:border-slate-800"
             />
           </div>
         )}
@@ -279,7 +279,7 @@ export const QuickMemoryManager: React.FC<QuickMemoryManagerProps> = ({
             <button
               type="button"
               onClick={() => onSelectForManualAdd('', '', selectedSubStreet !== 'todas' ? selectedSubStreet : undefined)}
-              className="h-10 px-5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl inline-flex items-center gap-1.5"
+              className="h-10 px-5 bg-lime-600 hover:bg-lime-500 text-slate-950 font-black text-xs rounded-xl inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>Cadastrar Primeiro Número</span>
@@ -353,13 +353,13 @@ export const QuickMemoryManager: React.FC<QuickMemoryManagerProps> = ({
                           onClick={() => handleAdd(d, e)}
                           className={`flex-1 min-h-[50px] p-2.5 rounded-xl border text-left flex items-center justify-between gap-2.5 active:scale-[0.98] touch-manipulation ${
                             inRoute
-                              ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/40 ring-2 ring-emerald-500/30'
+                              ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/40 ring-2 ring-lime-500/30'
                               : 'border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/40'
                           }`}
                           title={inRoute ? 'Já está na rota de hoje. Toque para adicionar outro pacote.' : 'Toque para adicionar à rota de hoje'}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${inRoute ? 'bg-emerald-500 text-white' : 'border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-400'}`}>
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${inRoute ? 'bg-lime-500 text-slate-950' : 'border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-400'}`}>
                               {inRoute ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
                             </div>
                             <div className="min-w-0">
@@ -367,7 +367,7 @@ export const QuickMemoryManager: React.FC<QuickMemoryManagerProps> = ({
                               {e.unidadeRotulo && <span className="text-[11px] block truncate font-semibold text-slate-500 dark:text-slate-400">{e.unidadeRotulo}</span>}
                             </div>
                           </div>
-                          <span className={`text-[10px] font-black shrink-0 px-2 py-1 rounded-lg ${inRoute ? 'bg-emerald-600 text-white' : 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800/60'}`}>
+                          <span className={`text-[10px] font-black shrink-0 px-2 py-1 rounded-lg ${inRoute ? 'bg-lime-600 text-slate-950' : 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800/60'}`}>
                             {inRoute ? 'Na Rota' : '+ Rota'}
                           </span>
                         </button>

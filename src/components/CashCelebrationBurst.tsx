@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { onCelebration, CelebrationEventData, FloatingParticle } from '../utils/rewardEffect';
-import { Sparkles } from 'lucide-react';
 
 export const CashCelebrationBurst: React.FC = () => {
   const [activeEvent, setActiveEvent] = useState<CelebrationEventData | null>(null);
@@ -43,34 +42,18 @@ export const CashCelebrationBurst: React.FC = () => {
         );
       })}
 
-      {/* 2. Banner Flutuante de Alto Impacto: +2 MOEDAS DE OURO + R$ DINHEIRO NA CONTA! */}
-      {(() => {
-        const coinsEarned = (activeEvent.count || 1) * 2;
-        return (
-          <div className="absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 flex items-center gap-2.5 bg-gradient-to-r from-amber-600 via-amber-700 to-emerald-700 text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-amber-300/80 backdrop-blur-md animate-fadeIn scale-105">
-            <span className="text-2xl animate-bounce leading-none">🪙</span>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-sm sm:text-base tracking-tight text-amber-200 drop-shadow-sm">
-                  +{coinsEarned} MOEDAS DE OURO!
-                </span>
-                <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md uppercase shadow-xs">
-                  {activeEvent.count > 1 ? `${activeEvent.count}x baixas` : 'Entregue'}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-emerald-100 font-bold">
-                <span>💰 Dinheiro na Conta</span>
-                {activeEvent.clientName && (
-                  <span className="text-white/90 font-medium truncate max-w-[180px]">
-                    • {activeEvent.clientName}
-                  </span>
-                )}
-              </div>
-            </div>
-            <Sparkles className="w-5 h-5 text-amber-300 shrink-0 animate-spin" />
+      {/* 2. `count` já vem em moedas (2 por entrega). Um aviso só, curto, no alto: some sozinho e não tampa o próximo pacote. */}
+      <div className="absolute top-16 sm:top-20 inset-x-0 flex justify-center px-4">
+        <div className="flex items-center gap-3 max-w-full bg-lime-300 text-slate-950 pl-3.5 pr-4 py-2.5 rounded-xl shadow-2xl animate-fadeIn">
+          <span className="text-2xl leading-none">🪙</span>
+          <div className="min-w-0">
+            <p className="font-black text-base leading-tight whitespace-nowrap">+{activeEvent.count} moedas</p>
+            <p className="text-xs font-semibold leading-tight truncate">
+              {activeEvent.count > 2 ? `${activeEvent.count / 2} entregas de uma vez` : activeEvent.clientName || 'Entregue'}
+            </p>
           </div>
-        );
-      })()}
+        </div>
+      </div>
 
       <style>{`
         @keyframes moneyBurstFly {

@@ -206,7 +206,7 @@ export const ManualPackageModal: React.FC<ManualPackageModalProps> = ({
         {/* Cabeçalho */}
         <div className="bg-slate-900 text-white p-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black">
+            <div className="w-8 h-8 rounded-xl bg-lime-500 text-slate-950 flex items-center justify-center font-black">
               <Package className="w-4 h-4" />
             </div>
             <div>
@@ -226,7 +226,7 @@ export const ManualPackageModal: React.FC<ManualPackageModalProps> = ({
 
         {/* Feedback de sucesso contínuo */}
         {savedSuccessMsg && (
-          <div className="bg-emerald-500 text-slate-950 px-4 py-2 text-xs font-black text-center animate-bounce">
+          <div className="bg-lime-500 text-slate-950 px-4 py-2 text-xs font-black text-center animate-bounce">
             {savedSuccessMsg}
           </div>
         )}
@@ -269,7 +269,7 @@ export const ManualPackageModal: React.FC<ManualPackageModalProps> = ({
               value={houseNumber}
               onChange={(e) => setHouseNumber(e.target.value)}
               placeholder="Ex: 563"
-              className="w-full px-4 py-3 bg-slate-50 border-2 border-emerald-500 focus:border-emerald-600 rounded-2xl text-2xl font-black text-slate-900 focus:outline-none placeholder-slate-400 text-center tracking-wider"
+              className="w-full px-4 py-3 bg-slate-50 border-2 border-emerald-500 focus:border-lime-600 rounded-2xl text-2xl font-black text-slate-900 focus:outline-none placeholder-slate-400 text-center tracking-wider"
               autoFocus
               required
             />
@@ -322,7 +322,7 @@ export const ManualPackageModal: React.FC<ManualPackageModalProps> = ({
               value={clientName}
               onChange={(e) => setClientName(e.target.value)}
               placeholder="Ex: Diego Vicente, Kely Marinho"
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-emerald-600 rounded-xl text-xs font-bold text-slate-900 focus:outline-none placeholder-slate-400"
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-lime-600 rounded-xl text-xs font-bold text-slate-900 focus:outline-none placeholder-slate-400"
             />
           </div>
 
@@ -347,7 +347,7 @@ export const ManualPackageModal: React.FC<ManualPackageModalProps> = ({
                 type="checkbox"
                 checked={keepOpenForNext}
                 onChange={(e) => setKeepOpenForNext(e.target.checked)}
-                className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+                className="w-4 h-4 rounded text-emerald-600 focus:ring-lime-500"
               />
               <span className="text-xs font-bold text-slate-700">
                 ⚡ Continuar cadastrando o próximo pacote
@@ -366,7 +366,7 @@ export const ManualPackageModal: React.FC<ManualPackageModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex-2 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow-md shadow-emerald-600/30 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+              className="flex-2 py-3.5 bg-lime-600 hover:bg-lime-500 text-slate-950 font-black text-xs rounded-xl shadow-md shadow-lime-600/30 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
               <span>{initialDelivery ? 'Salvar Alterações' : 'Salvar Pacote (Enter)'}</span>

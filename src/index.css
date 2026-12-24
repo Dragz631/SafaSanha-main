@@ -2,11 +2,30 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face { font-family: 'Archivo'; src: url('./fontes/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+/*
+ * As cores do LogiScan (as mesmas do HUB), trocadas na raiz do Tailwind: vale para todas as telas de uma vez.
+ * Preto-esverdeado e creme; o amarelo-limão do colete refletivo é a ação; verde-pastel só diz "concluído"; o que era
+ * vermelho ou azul virou palha e areia. Sem laranja.
+ */
+@theme {
+  --font-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-slate-50: #faf9f1; --color-slate-100: #f4efdf; --color-slate-200: #dfe0cf; --color-slate-300: #c5cab8; --color-slate-400: #a4ad9c; --color-slate-500: #7f8a7a;
+  --color-slate-600: #515d53; --color-slate-700: #37423a; --color-slate-750: #2e3831; --color-slate-800: #212a24; --color-slate-900: #151b17; --color-slate-950: #0d110e;
+  --color-lime-200: #f3fcb8; --color-lime-300: #ecfa94; --color-lime-400: #e6f97a; --color-lime-500: #dcf24a; --color-lime-600: #d2ea3c; --color-lime-700: #b9d12b; --color-lime-800: #6f7f1c; --color-lime-900: #3a4412; --color-lime-950: #1e240b;
+  --color-emerald-50: #edf8f0; --color-emerald-100: #d8f0de; --color-emerald-200: #b9e6c5; --color-emerald-300: #a0dcb0; --color-emerald-400: #86d39a; --color-emerald-500: #62b679; --color-emerald-600: #3f8f57; --color-emerald-700: #327346; --color-emerald-800: #2a5a39; --color-emerald-900: #1f4229; --color-emerald-950: #13291a;
+  --color-rose-50: #fbf6df; --color-rose-100: #f6ecc0; --color-rose-200: #f1e1a1; --color-rose-300: #ecd481; --color-rose-400: #e2c55f; --color-rose-500: #b99a35; --color-rose-600: #7a6420; --color-rose-700: #63511a; --color-rose-800: #4c3f16; --color-rose-900: #373010; --color-rose-950: #26210d;
+  --color-amber-200: #f5ecc8; --color-amber-300: #f0e2a8; --color-amber-400: #ead689; --color-amber-500: #d3bb61; --color-amber-600: #8f7a30; --color-amber-900: #373010; --color-amber-950: #26210d;
+  --color-sky-100: #ece7d4; --color-sky-300: #d6d3bd; --color-sky-400: #c2c0a8; --color-sky-500: #dcf24a; --color-sky-800: #47503f; --color-sky-900: #2f372e; --color-sky-950: #1f2620;
+  --color-blue-300: #d6d3bd; --color-blue-400: #c2c0a8; --color-blue-500: #9c9e88; --color-blue-600: #6d7262; --color-blue-900: #2f372e; --color-blue-950: #1f2620;
+}
+
 @layer base {
   html, body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: #0d110e;
+    color: #f4efdf;
+    font-family: var(--font-sans);
     overflow-x: hidden;
     width: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -14,8 +33,8 @@
   }
 
   html.dark body, body.dark {
-    background-color: #090d16;
-    color: #f1f5f9;
+    background-color: #0d110e;
+    color: #f4efdf;
   }
 
   /* Remove o delay de 300ms de clique e evita travamento de botões no celular */

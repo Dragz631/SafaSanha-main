@@ -7,6 +7,7 @@
  */
 import type { AjudanteHub, DocumentoCarga, DocumentoEventos } from '../domain/cargaHub';
 import { corpoNovaConta, type DadosNovaConta, type PapelConta } from '../domain/conta';
+import type { RespostaDaFoto, TipoFoto } from '../fotos/tipos';
 import { lerJSON, gravarJSON } from './persistencia';
 
 export interface RespostaLogin {
@@ -26,9 +27,14 @@ export interface TransporteHub {
   renovar(renovar: string): Promise<{ token: string; renovar?: string }>;
   /** Perfis que podem usar o Street ("Quem está usando este aparelho?"). */
   perfis(): Promise<AjudanteHub[]>;
-  /** Carga ativa do perfil (vazio = nenhuma). O HUB só devolve carga DESTE perfil. */
-  cargasDoPerfil(ajudanteId: string): Promise<DocumentoCarga[]>;
+  /**
+   * Carga ativa do perfil (vazio = nenhuma). O HUB só devolve carga DESTE perfil. `tenho` = a marca da última que chegou: se
+   * nada mudou, a resposta é `null` e não gasta a internet do ajudante (a pergunta é feita a cada 15 s, o dia todo).
+   */
+  cargasDoPerfil(ajudanteId: string, tenho?: string): Promise<{ cargas: DocumentoCarga[]; marca: string | null } | null>;
   confirmarRecebimento(cargaId: string, ajudanteId: string, quantidade: number): Promise<void>;
+  /** Foto da entrega: vai a imagem em si (sem base64), com os pacotes e os papéis dela no endereço. */
+  enviarFoto(f: { ajudanteId: string; pacotes: string[]; tipos: TipoFoto[]; arquivo: Blob; tiradaEm: string }): Promise<RespostaDaFoto>;
   enviarEventos(doc: DocumentoEventos): Promise<{ aceitos: number; repetidos: number; recusados: { codigo: string; motivo: string }[] }>;
 }
 
@@ -66,17 +72,30 @@ export interface CredenciaisConta {
 
 /** `cred.token()` devolve o token da sessão de conta (null = nenhuma credencial é enviada). */
 export function transporteHttp(baseUrl: string, cred: CredenciaisConta = { token: () => null, renovar: () => null, aoRenovar: () => undefined }): TransporteHub {
-  const chamar = async <T>(caminho: string, corpo?: unknown, jaRenovou = false): Promise<T> => {
+  /**
+   * UMA renovação por vez. O código de renovar vale uma vez só: se a foto e a entrega renovassem juntas, a segunda usaria
+   * um código já gasto e o ajudante seria deslogado no meio da rua. Quem chega depois espera a mesma renovação.
+   */
+  let renovando: Promise<void> | null = null;
+  const renovarUmaVez = (codigo: string): Promise<void> =>
+    (renovando ??= chamar<{ token: string; renovar?: string }>('/renovar', { renovar: codigo }, true)
+      .then((novo) => cred.aoRenovar(novo.token, novo.renovar))
+      .finally(() => {
+        renovando = null;
+      }));
+
+  const chamar = async <T>(caminho: string, corpo?: unknown, jaRenovou = false, ler?: (r: Response, dados: unknown) => T): Promise<T> => {
     let res: Response;
     const token = cred.token();
     try {
       const headers: Record<string, string> = {};
-      if (corpo !== undefined) headers['Content-Type'] = 'application/json';
+      const imagem = typeof Blob !== 'undefined' && corpo instanceof Blob;
+      if (corpo !== undefined) headers['Content-Type'] = imagem ? corpo.type || 'image/jpeg' : 'application/json';
       if (token) headers.Authorization = `Bearer ${token}`;
       res = await fetch(`${baseUrl}/api/street${caminho}`, {
         method: corpo === undefined ? 'GET' : 'POST',
         headers: Object.keys(headers).length ? headers : undefined,
-        body: corpo === undefined ? undefined : JSON.stringify(corpo),
+        body: corpo === undefined ? undefined : imagem ? corpo : JSON.stringify(corpo),
       });
     } catch {
       throw new ErroTransporte(`HUB não respondeu em ${baseUrl}`);
@@ -86,24 +105,31 @@ export function transporteHttp(baseUrl: string, cred: CredenciaisConta = { token
     const renovar = cred.renovar();
     if (res.status === 401 && !jaRenovou && token && renovar && caminho !== '/renovar' && caminho !== '/login') {
       try {
-        const novo = await chamar<{ token: string; renovar?: string }>('/renovar', { renovar }, true);
-        cred.aoRenovar(novo.token, novo.renovar);
-        return await chamar<T>(caminho, corpo, true);
+        // Outra chamada já renovou enquanto esta ia e voltava? Então é só repetir com o token novo.
+        if (cred.token() === token) await renovarUmaVez(renovar);
+        return await chamar<T>(caminho, corpo, true, ler);
       } catch {
         // renovar falhou: segue com o 401 original (o Street volta ao login)
       }
     }
     if (!res.ok) throw new ErroTransporte(dados.mensagem ?? (dados.erros ? dados.erros.join('; ') : `HUB respondeu ${res.status}`), res.status, dados);
-    return dados as T;
+    return ler ? ler(res, dados) : (dados as T);
   };
   return {
     criarConta: (dados) => chamar('/contas', corpoNovaConta(dados)),
     login: (usuario, pin) => chamar('/login', { usuario, pin }),
     renovar: (renovar) => chamar('/renovar', { renovar }),
     perfis: () => chamar('/perfis'),
-    cargasDoPerfil: (id) => chamar(`/perfis/${encodeURIComponent(id)}/cargas`),
+    cargasDoPerfil: (id, tenho) =>
+      chamar(`/perfis/${encodeURIComponent(id)}/cargas${tenho ? `?tenho=${encodeURIComponent(tenho)}` : ''}`, undefined, false, (r, dados) =>
+        r.status === 204 ? null : { cargas: dados as DocumentoCarga[], marca: r.headers?.get('X-Marca') ?? null },
+      ),
     confirmarRecebimento: async (cargaId, ajudanteId, quantidade) => {
       await chamar(`/cargas/${encodeURIComponent(cargaId)}/recebida`, { ajudanteId, quantidade });
+    },
+    enviarFoto: (f) => {
+      const q = new URLSearchParams({ ajudante: f.ajudanteId, pacotes: f.pacotes.join(','), tipos: f.tipos.join(','), tirada_em: f.tiradaEm });
+      return chamar(`/fotos?${q}`, f.arquivo);
     },
     enviarEventos: (doc) => chamar('/eventos', doc),
   };

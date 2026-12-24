@@ -141,7 +141,7 @@ export const ManilhaSubStreetCard: React.FC<ManilhaSubStreetCardProps> = ({
                 {subStreetDef.shortLabel}
               </span>
               {isCompleted ? (
-                <span className="bg-emerald-500 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-md flex items-center gap-0.5">
+                <span className="bg-lime-500 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-md flex items-center gap-0.5">
                   <CheckCircle2 className="w-2.5 h-2.5" />
                   <span>100% Entregue</span>
                 </span>
@@ -174,7 +174,7 @@ export const ManilhaSubStreetCard: React.FC<ManilhaSubStreetCardProps> = ({
         {/* Barra de Progresso */}
         <div className="flex-1 bg-slate-800 h-2 rounded-full overflow-hidden flex">
           <div
-            className="bg-emerald-500 h-full transition-all duration-300"
+            className="bg-lime-500 h-full transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
           {insucessoCount > 0 && (
@@ -188,7 +188,7 @@ export const ManilhaSubStreetCard: React.FC<ManilhaSubStreetCardProps> = ({
         {/* Botão de Entregar Todos da Sub-Rua */}
         <button
           onClick={handleDeliverAllClick}
-          className="py-1.5 px-3 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-black text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 transition-all"
+          className="py-1.5 px-3 bg-lime-600 hover:bg-lime-500 active:scale-95 text-slate-950 font-black text-xs rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 transition-all"
         >
           <Share2 className="w-3.5 h-3.5" />
           <span>Zap da {subStreetDef.name}</span>
@@ -198,7 +198,7 @@ export const ManilhaSubStreetCard: React.FC<ManilhaSubStreetCardProps> = ({
           onClick={handleCopySubStreetGroup}
           className={`p-2 rounded-xl border text-xs font-bold flex items-center justify-center cursor-pointer transition-all ${
             copied
-              ? 'bg-emerald-600 text-white border-emerald-600'
+              ? 'bg-lime-600 text-slate-950 border-emerald-600'
               : 'bg-slate-800 hover:bg-slate-750 text-slate-300 border-slate-700'
           }`}
           title="Copiar texto consolidado desta rua da Manilha"

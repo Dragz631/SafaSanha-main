@@ -284,7 +284,7 @@ export const AssociationTab: React.FC = () => {
             value={inputName}
             onChange={(e) => setInputName(e.target.value)}
             placeholder="Nome do morador (ex: Diego Vicente)"
-            className="flex-1 h-12 px-3.5 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-sm font-bold focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+            className="flex-1 h-12 px-3.5 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-sm font-bold focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
           />
           <button
             type="button"
@@ -298,7 +298,7 @@ export const AssociationTab: React.FC = () => {
           </button>
           <button
             type="submit"
-            className="h-12 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-sm rounded-xl shadow-md cursor-pointer shrink-0 flex items-center gap-1.5 transition-all touch-manipulation"
+            className="h-12 px-5 bg-lime-500 hover:bg-lime-400 active:scale-95 text-slate-950 font-black text-sm rounded-xl shadow-md cursor-pointer shrink-0 flex items-center gap-1.5 transition-all touch-manipulation"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
             <span>Add</span>
@@ -315,12 +315,12 @@ export const AssociationTab: React.FC = () => {
               value={batchText}
               onChange={(e) => setBatchText(e.target.value)}
               placeholder={'Diego Vicente\nMaria Silva\nRafael Santos'}
-              className="w-full p-2.5 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-lg font-bold text-xs focus:outline-none focus:border-emerald-500"
+              className="w-full p-2.5 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-lg font-bold text-xs focus:outline-none focus:border-lime-500"
             />
             <button
               type="button"
               onClick={handleBatchAdd}
-              className="w-full h-10 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-lg cursor-pointer"
+              className="w-full h-10 bg-lime-500 hover:bg-lime-400 text-slate-950 font-black text-xs rounded-lg cursor-pointer"
             >
               Processar e Agrupar Todos os Nomes
             </button>
@@ -408,7 +408,7 @@ export const AssociationTab: React.FC = () => {
             <button
               onClick={handleCopyList}
               className={`text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer touch-manipulation ${
-                copied ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-750 border border-slate-700/60'
+                copied ? 'bg-lime-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-750 border border-slate-700/60'
               }`}
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -428,7 +428,7 @@ export const AssociationTab: React.FC = () => {
 
           <button
             onClick={handleShareWhatsApp}
-            className="w-full h-14 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-black text-sm rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer touch-manipulation"
+            className="w-full h-14 bg-lime-500 hover:bg-lime-400 active:scale-[0.98] text-slate-950 font-black text-sm rounded-xl shadow-lg shadow-lime-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer touch-manipulation"
           >
             <Share2 className="w-5 h-5" />
             <span>Enviar Lista ({totalPackages} pacotes)</span>

@@ -44,7 +44,7 @@ export const SugestoesDestino: React.FC<SugestoesDestinoProps> = ({ rua, numero,
             type="button"
             onClick={() => onEscolher({ complemento: c.contextoNome ?? '' })}
             className={`h-8 px-2.5 rounded-lg text-[11px] font-black border ${
-              selecionado?.id === c.id ? 'bg-emerald-500 text-slate-950 border-emerald-500' : 'bg-slate-800 text-slate-200 border-slate-700'
+              selecionado?.id === c.id ? 'bg-lime-500 text-slate-950 border-emerald-500' : 'bg-slate-800 text-slate-200 border-slate-700'
             }`}
           >
             {c.contextoNome ?? 'Endereço simples (sem local)'}

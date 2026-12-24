@@ -204,7 +204,7 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
               <button
                 type="button"
                 onClick={handleSelectAll}
-                className="text-xs font-black text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 px-3 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-800 transition-all cursor-pointer touch-manipulation active:scale-95"
+                className="text-xs font-black text-lime-700 dark:text-lime-400 bg-lime-50 dark:bg-lime-950/60 hover:bg-lime-100 dark:hover:bg-lime-900/40 px-3 py-1.5 rounded-xl border border-lime-300/80 dark:border-lime-800 transition-all cursor-pointer touch-manipulation active:scale-95"
               >
                 ✓ Todas
               </button>
@@ -217,7 +217,7 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
               </button>
             </div>
 
-            <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-200/60 dark:border-emerald-900/50">
+            <span className="text-xs font-black text-lime-600 dark:text-lime-400 bg-lime-50 dark:bg-lime-950/40 px-2.5 py-1 rounded-lg border border-lime-200/60 dark:border-lime-900/50">
               {countSelected} de {cards.length + extraCustomStreets.length}
             </span>
           </div>
@@ -237,7 +237,7 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
                   onClick={() => toggleStreet(card.streetName)}
                   className={`relative flex flex-col items-center justify-between text-center p-3 rounded-2xl border transition-all cursor-pointer select-none touch-manipulation min-h-[96px] sm:min-h-[108px] active:scale-[0.97] ${
                     isSelected
-                      ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 ring-2 ring-emerald-500/30 shadow-xs'
+                      ? 'border-lime-500 bg-lime-500/10 dark:bg-lime-950/40 text-lime-950 dark:text-lime-100 ring-2 ring-lime-500/30 shadow-xs'
                       : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs'
                   }`}
                 >
@@ -256,7 +256,7 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
                     <div
                       className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                         isSelected
-                          ? 'bg-emerald-500 text-white shadow-xs'
+                          ? 'bg-lime-500 text-slate-950 shadow-xs'
                           : 'border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 opacity-50'
                       }`}
                     >
@@ -272,7 +272,7 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
                   {/* Rodapé do Card: Contador de Pacotes */}
                   <div className="h-4 flex items-center">
                     {count > 0 ? (
-                      <span className="bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none">
+                      <span className="bg-lime-600 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none">
                         {count} pct{count > 1 ? 's' : ''}
                       </span>
                     ) : (
@@ -300,12 +300,12 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
                       onClick={() => toggleStreet(st)}
                       className={`h-10 px-3.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer touch-manipulation flex items-center gap-2 ${
                         isSelected
-                          ? 'bg-emerald-500/15 border-emerald-500 text-emerald-950 dark:text-emerald-200 ring-1 ring-emerald-500/30'
+                          ? 'bg-lime-500/15 border-lime-500 text-lime-950 dark:text-lime-200 ring-1 ring-lime-500/30'
                           : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center ${
-                        isSelected ? 'bg-emerald-500 text-white' : 'border border-slate-400 dark:border-slate-600'
+                        isSelected ? 'bg-lime-500 text-slate-950' : 'border border-slate-400 dark:border-slate-600'
                       }`}>
                         {isSelected && <Check className="w-2.5 h-2.5 stroke-[2.5]" />}
                       </div>
@@ -323,7 +323,7 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddCustom(true)}
-                className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1.5 cursor-pointer touch-manipulation py-2"
+                className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-lime-600 dark:hover:text-lime-400 flex items-center gap-1.5 cursor-pointer touch-manipulation py-2"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Adicionar outra rua, beco ou travessa</span>
@@ -336,11 +336,11 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
                   onChange={(e) => setCustomStreetInput(e.target.value)}
                   placeholder="Nome da rua ou travessa..."
                   autoFocus
-                  className="flex-1 h-11 px-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                  className="flex-1 h-11 px-3 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-lime-500"
                 />
                 <button
                   type="submit"
-                  className="h-11 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl cursor-pointer touch-manipulation"
+                  className="h-11 px-4 bg-lime-600 hover:bg-lime-500 text-slate-950 text-xs font-black rounded-xl cursor-pointer touch-manipulation"
                 >
                   Adicionar
                 </button>
@@ -361,7 +361,7 @@ export const DailyStreetPickerModal: React.FC<DailyStreetPickerModalProps> = ({
           <button
             type="button"
             onClick={handleConfirm}
-            className="w-full h-14 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 active:scale-[0.99] text-white rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer touch-manipulation"
+            className="w-full h-14 bg-lime-600 hover:bg-lime-500 active:bg-lime-700 active:scale-[0.99] text-slate-950 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-lime-600/25 transition-all cursor-pointer touch-manipulation"
           >
             <CheckCheck className="w-5 h-5 stroke-[2.5]" />
             <span>

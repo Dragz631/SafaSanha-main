@@ -288,7 +288,7 @@ export const StreetCompletedModal: React.FC<StreetCompletedModalProps> = ({
                   onGoToNextStreet(nextStreetName);
                   onClose();
                 }}
-                className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+                className="w-full py-3.5 px-4 bg-lime-600 hover:bg-lime-500 text-slate-950 font-black text-sm rounded-2xl shadow-lg shadow-lime-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
               >
                 <Compass className="w-4 h-4" />
                 <span>🚀 Ir para a Próxima Rua ({nextStreetName})</span>
@@ -303,7 +303,7 @@ export const StreetCompletedModal: React.FC<StreetCompletedModalProps> = ({
                   onClose();
                   onOpenCloseDayModal();
                 }}
-                className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-black text-sm rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+                className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-black text-sm rounded-2xl shadow-lg shadow-lime-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
               >
                 <Archive className="w-4 h-4 text-amber-300" />
                 <span>📦 Encerrar o Dia e Gerar Relatório</span>

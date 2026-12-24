@@ -24,6 +24,7 @@ import {
   getFormattedCurrentTime,
   getFormattedCurrentDate
 } from '../utils/whatsappHelper';
+import { SeloDaFoto } from '../fotos/FotosDaEntrega';
 import { PackageTimelineModal } from './PackageTimelineModal';
 
 interface PackageCardProps {
@@ -122,7 +123,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
       onClick={() => handleOpenModal(isInsucesso ? 'insucesso' : 'entrega')}
       className={`rounded-2xl border transition-all duration-200 shadow-sm relative overflow-hidden cursor-pointer active:scale-[0.99] ${
         isDelivered
-          ? 'bg-slate-900/90 border-emerald-500/40 shadow-emerald-500/5'
+          ? 'bg-slate-900/90 border-emerald-500/40 shadow-lime-500/5'
           : isInsucesso
           ? 'bg-slate-900/90 border-rose-500/40 shadow-rose-500/5'
           : 'bg-slate-900 border-slate-800 hover:border-slate-750'
@@ -158,7 +159,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 mt-1">
-              <span className="text-[10px] font-mono font-bold text-sky-300 bg-sky-950/60 px-1.5 py-0.5 rounded-md border border-sky-800/50">
+              <span className="text-[10px] font-mono font-bold text-lime-300 bg-sky-950/60 px-1.5 py-0.5 rounded-md border border-sky-800/50">
                 {packageCode}
               </span>
 
@@ -178,6 +179,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
                   <span>Pendente</span>
                 </span>
               )}
+              <SeloDaFoto entrega={delivery} />
             </div>
           </div>
         </div>
@@ -260,8 +262,8 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             isDelivered
               ? 'bg-slate-800/90 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30'
               : isInsucesso
-              ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm'
-              : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md font-black'
+              ? 'bg-rose-600 hover:bg-rose-500 text-slate-950 shadow-sm'
+              : 'bg-lime-500 hover:bg-lime-400 text-slate-950 shadow-md font-black'
           }`}
         >
           {isDelivered ? (
@@ -305,7 +307,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           onClick={handleQuickCopy}
           className={`h-12 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-all cursor-pointer touch-manipulation shrink-0 ${
             copied
-              ? 'bg-emerald-500 text-slate-950 border-emerald-500 font-black'
+              ? 'bg-lime-500 text-slate-950 border-emerald-500 font-black'
               : 'bg-slate-800 hover:bg-slate-750 text-slate-300 border-slate-700'
           }`}
           title="Copiar texto pronto"

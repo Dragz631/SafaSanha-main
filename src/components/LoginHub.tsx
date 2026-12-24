@@ -97,7 +97,7 @@ export const LoginHub: React.FC<Props> = ({ onEntrar, onCriarConta }) => {
             <input value={form.veiculo} onChange={set('veiculo')} placeholder="Veículo (opcional)" aria-label="Veículo" className={campo} />
           </div>
         )}
-        <button type="submit" disabled={ocupado || (aba === 'entrar' && !podeEntrar)} className={`${botao} bg-emerald-500 text-slate-950`}>
+        <button type="submit" disabled={ocupado || (aba === 'entrar' && !podeEntrar)} className={`${botao} bg-lime-500 text-slate-950`}>
           {ocupado ? 'Aguarde…' : aba === 'entrar' ? 'Entrar' : 'Enviar pedido de conta'}
         </button>
       </form>

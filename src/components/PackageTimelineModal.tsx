@@ -89,7 +89,7 @@ export const PackageTimelineModal: React.FC<PackageTimelineModalProps> = ({
       case 'reagendamento_dia_seguinte':
         return 'bg-purple-100 text-purple-900 border-purple-200';
       case 'entrega_concluida':
-        return 'bg-emerald-100 text-emerald-900 border-emerald-300 ring-2 ring-emerald-500/20';
+        return 'bg-emerald-100 text-emerald-900 border-emerald-300 ring-2 ring-lime-500/20';
       default:
         return 'bg-slate-100 text-slate-900 border-slate-200';
     }
@@ -102,7 +102,7 @@ export const PackageTimelineModal: React.FC<PackageTimelineModalProps> = ({
         {/* TOPO COM IDENTIFICAÇÃO DO PACOTE & BANNER ANTIACAREAÇÃO */}
         <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-4 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-lime-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div className="min-w-0">
@@ -131,7 +131,7 @@ export const PackageTimelineModal: React.FC<PackageTimelineModalProps> = ({
         {/* BANNER DE STATUS DEFINITIVO */}
         <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className={`w-3 h-3 rounded-full ${isDelivered ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+            <div className={`w-3 h-3 rounded-full ${isDelivered ? 'bg-lime-500 animate-pulse' : 'bg-amber-500'}`} />
             <span className="text-xs font-black text-slate-800">
               {isDelivered ? 'Entrega Concluída com Prova Gravada' : 'Pacote em Rota / Atendimento'}
             </span>
@@ -142,7 +142,7 @@ export const PackageTimelineModal: React.FC<PackageTimelineModalProps> = ({
               onClick={handleCopyProof}
               className={`py-1.5 px-2.5 rounded-xl border text-xs font-black flex items-center gap-1 cursor-pointer transition-all ${
                 copied
-                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  ? 'bg-lime-600 text-slate-950 border-emerald-600'
                   : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
               }`}
               title="Copiar texto formal de prova de entrega"
@@ -153,7 +153,7 @@ export const PackageTimelineModal: React.FC<PackageTimelineModalProps> = ({
 
             <button
               onClick={handleShareProof}
-              className="py-1.5 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+              className="py-1.5 px-2.5 bg-lime-600 hover:bg-lime-500 text-slate-950 text-xs font-black rounded-xl shadow-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95"
               title="Compartilhar no WhatsApp"
             >
               <Share2 className="w-3.5 h-3.5" />

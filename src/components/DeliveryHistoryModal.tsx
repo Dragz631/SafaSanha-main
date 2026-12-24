@@ -173,7 +173,7 @@ export const DeliveryHistoryModal: React.FC<DeliveryHistoryModalProps> = ({
         {/* TOPO DO MODAL DE HISTÓRICO */}
         <div className="bg-slate-900 text-white p-4 pb-3 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
+            <div className="w-9 h-9 rounded-2xl bg-lime-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
               <History className="w-5 h-5" />
             </div>
             <div>
@@ -209,7 +209,7 @@ export const DeliveryHistoryModal: React.FC<DeliveryHistoryModalProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por data (YYYY-MM-DD), rua, pacote ou morador..."
-              className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-bold"
+              className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-lime-500 font-bold"
             />
           </div>
 
@@ -257,7 +257,7 @@ export const DeliveryHistoryModal: React.FC<DeliveryHistoryModalProps> = ({
                           <h3 className="font-black text-xs sm:text-sm text-white capitalize truncate">
                             {dateFormatted}
                           </h3>
-                          <span className="bg-emerald-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md">
+                          <span className="bg-lime-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md">
                             {day.total_entregues} entregues
                           </span>
                         </div>
@@ -276,7 +276,7 @@ export const DeliveryHistoryModal: React.FC<DeliveryHistoryModalProps> = ({
                         }}
                         className={`p-1.5 rounded-lg border text-xs font-bold flex items-center justify-center cursor-pointer transition-all ${
                           copiedDayId === day.id_dia
-                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            ? 'bg-lime-600 text-slate-950 border-emerald-600'
                             : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
                         }`}
                         title="Copiar Relatório Completo do Dia"
@@ -320,7 +320,7 @@ export const DeliveryHistoryModal: React.FC<DeliveryHistoryModalProps> = ({
                                 <span
                                   className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                                     st.failed === 0
-                                      ? 'bg-emerald-500'
+                                      ? 'bg-lime-500'
                                       : 'bg-amber-500'
                                   }`}
                                 />

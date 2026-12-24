@@ -123,8 +123,8 @@ export const PainelHub: React.FC<Props> = (p) => {
         }}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <Warehouse className="w-4 h-4 text-sky-300 shrink-0" />
-        <span className="font-black text-sky-200 uppercase tracking-tight">LogiScan HUB</span>
+        <Warehouse className="w-4 h-4 text-lime-300 shrink-0" />
+        <span className="font-black text-lime-300 uppercase tracking-tight">LogiScan HUB</span>
         {ajudante ? (
           <span className="flex items-center gap-1 text-slate-300">
             <UserRound className="w-3.5 h-3.5" /> perfil <b className="text-white">{ajudante.nome}</b>
@@ -180,7 +180,7 @@ export const PainelHub: React.FC<Props> = (p) => {
           <div className="text-slate-300 font-bold mb-1.5">Quem está usando este aparelho? <span className="text-slate-500 font-normal">(perfil sem conta)</span></div>
           <div className="flex flex-wrap gap-1.5">
             {opcoes.map((o) => (
-              <button key={o.id} type="button" onClick={() => p.onEscolherPerfil(o)} className={`${botao} border border-sky-500/50 text-sky-100`}>
+              <button key={o.id} type="button" onClick={() => p.onEscolherPerfil(o)} className={`${botao} border border-sky-500/50 text-lime-300`}>
                 <UserRound className="w-3.5 h-3.5" /> {o.nome}
                 {p.guardados.some((g) => g.id === o.id) && <span className="text-[9px] text-amber-300">(tem carga guardada)</span>}
               </button>

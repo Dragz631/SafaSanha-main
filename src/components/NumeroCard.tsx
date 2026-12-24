@@ -14,6 +14,7 @@ import {
   Store,
   Trash2,
 } from 'lucide-react';
+import { SeloDaFoto } from '../fotos/FotosDaEntrega';
 import { DeliveryData } from '../types';
 import type { GrupoDestino, GrupoNumero, PacotePendente } from '../domain/agrupamento';
 import type { TipoDestino } from '../domain/destino';
@@ -73,7 +74,7 @@ const LinhaPacote: React.FC<{
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 mt-1">
-            <span className="text-[10px] font-mono font-bold text-sky-300 bg-sky-950/60 px-1.5 py-0.5 rounded-md border border-sky-800/50">{codigo}</span>
+            <span className="text-[10px] font-mono font-bold text-lime-300 bg-sky-950/60 px-1.5 py-0.5 rounded-md border border-sky-800/50">{codigo}</span>
             {entregue ? (
               <span className="text-[10px] font-bold text-emerald-300 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" />
@@ -90,6 +91,7 @@ const LinhaPacote: React.FC<{
                 Pendente
               </span>
             )}
+            <SeloDaFoto entrega={pacote} />
           </div>
         </div>
         <div className="flex items-center gap-0.5 shrink-0">
@@ -122,8 +124,8 @@ const LinhaPacote: React.FC<{
             entregue
               ? 'bg-slate-800 text-emerald-400 border border-emerald-500/30'
               : insucesso
-              ? 'bg-rose-600 hover:bg-rose-500 text-white'
-              : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+              ? 'bg-rose-600 hover:bg-rose-500 text-slate-950'
+              : 'bg-lime-500 hover:bg-lime-400 text-slate-950'
           }`}
         >
           {entregue ? <FileText className="w-4 h-4" /> : insucesso ? <AlertTriangle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
@@ -171,7 +173,7 @@ const BlocoPendente: React.FC<{
             key={c.id}
             type="button"
             onClick={() => onConfirmarDestino(pendente.pacote, c.id)}
-            className="h-9 px-3 rounded-xl bg-slate-800 hover:bg-emerald-600 hover:text-white text-slate-100 border border-slate-700 text-xs font-black"
+            className="h-9 px-3 rounded-xl bg-slate-800 hover:bg-lime-600 hover:text-white text-slate-100 border border-slate-700 text-xs font-black"
           >
             É {c.contextoNome ?? 'o endereço sem local informado'}
           </button>
@@ -246,7 +248,7 @@ export const NumeroCard: React.FC<NumeroCardProps> = ({
             {grupo.totalPacotes} {grupo.totalPacotes === 1 ? 'pacote' : 'pacotes'}
             <span className="text-slate-400 font-bold"> • {pendentesEntrega} pendente{pendentesEntrega === 1 ? '' : 's'}</span>
           </div>
-          {mostrarRua && <div className="text-[11px] font-black text-sky-300 truncate" data-testid="rua-do-numero">{ruaDoGrupo}</div>}
+          {mostrarRua && <div className="text-[11px] font-black text-lime-300 truncate" data-testid="rua-do-numero">{ruaDoGrupo}</div>}
           {grupo.destinos.length > 1 && (
             <div className="text-[11px] font-bold text-amber-300">{grupo.destinos.length} locais diferentes neste número</div>
           )}
@@ -272,7 +274,7 @@ export const NumeroCard: React.FC<NumeroCardProps> = ({
               {(titulo || podeEntregarJuntos) && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                    <Icone className="w-4 h-4 text-sky-300 shrink-0" />
+                    <Icone className="w-4 h-4 text-lime-300 shrink-0" />
                     {titulo && <span className="text-xs font-black text-slate-100 truncate">{titulo}</span>}
                     {d.conhecidoDeAntes && grupo.destinos.length > 1 && (
                       <span className="text-[9px] font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
@@ -294,7 +296,7 @@ export const NumeroCard: React.FC<NumeroCardProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenGroupDeliveryModal(d.pacotes)}
-                        className="h-8 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black"
+                        className="h-8 px-2.5 rounded-lg bg-lime-500 hover:bg-lime-400 text-slate-950 text-[11px] font-black"
                       >
                         {pendDestino > 0 ? `Entregar todos juntos (${pendDestino})` : 'Ver registro do grupo'}
                       </button>
@@ -306,7 +308,7 @@ export const NumeroCard: React.FC<NumeroCardProps> = ({
               {d.unidades.map((u) => (
                 <div key={u.chave} className="space-y-1.5" data-testid="unidade">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-200 font-black text-xs border border-sky-500/30">{u.rotulo}</span>
+                    <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-lime-300 font-black text-xs border border-sky-500/30">{u.rotulo}</span>
                     {u.pacotes.length > 1 && (
                       <button
                         type="button"

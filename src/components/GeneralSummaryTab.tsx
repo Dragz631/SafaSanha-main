@@ -162,7 +162,7 @@ export const GeneralSummaryTab: React.FC<GeneralSummaryTabProps> = ({
       
       {/* TOAST DE FEEDBACK DE FECHAMENTO DO DIA */}
       {closeDayToast && (
-        <div className="bg-emerald-600 text-white p-3.5 rounded-2xl shadow-xl text-xs font-black text-center animate-fadeIn flex items-center justify-center gap-2">
+        <div className="bg-lime-600 text-slate-950 p-3.5 rounded-2xl shadow-xl text-xs font-black text-center animate-fadeIn flex items-center justify-center gap-2">
           <ShieldCheck className="w-4 h-4 text-white shrink-0 stroke-[2.5]" />
           <span>{closeDayToast}</span>
         </div>
@@ -199,7 +199,7 @@ export const GeneralSummaryTab: React.FC<GeneralSummaryTabProps> = ({
         <div className="space-y-1">
           <div className="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden flex shadow-inner">
             <div
-              className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+              className="bg-lime-500 h-full rounded-full transition-all duration-500"
               style={{ width: `${percentage}%` }}
             />
             {insucessoCount > 0 && (
@@ -378,7 +378,7 @@ export const GeneralSummaryTab: React.FC<GeneralSummaryTabProps> = ({
             onClick={handleCopySummary}
             className={`h-8 px-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 touch-manipulation ${
               copied
-                ? 'bg-emerald-500 text-slate-950 font-black'
+                ? 'bg-lime-500 text-slate-950 font-black'
                 : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
             }`}
           >
@@ -395,7 +395,7 @@ export const GeneralSummaryTab: React.FC<GeneralSummaryTabProps> = ({
 
         <button
           onClick={handleShareSummary}
-          className="w-full h-14 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 active:scale-[0.99] text-white font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer transition-all touch-manipulation"
+          className="w-full h-14 bg-lime-600 hover:bg-lime-500 active:bg-lime-700 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-lime-600/20 flex items-center justify-center gap-2 cursor-pointer transition-all touch-manipulation"
         >
           <Share2 className="w-5 h-5 stroke-[2.5]" />
           <span>Enviar Resumo do Dia no WhatsApp</span>
@@ -439,7 +439,7 @@ export const GeneralSummaryTab: React.FC<GeneralSummaryTabProps> = ({
                   <span
                     className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                       st.isCompleted
-                        ? 'bg-emerald-500'
+                        ? 'bg-lime-500'
                         : st.total === 0
                         ? 'bg-slate-300 dark:bg-slate-600'
                         : 'bg-amber-500 animate-pulse'
@@ -475,7 +475,7 @@ export const GeneralSummaryTab: React.FC<GeneralSummaryTabProps> = ({
               {st.total > 0 && (
                 <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden flex">
                   <div
-                    className="bg-emerald-500 h-full rounded-full"
+                    className="bg-lime-500 h-full rounded-full"
                     style={{ width: `${st.pct}%` }}
                   />
                   {st.insucesso > 0 && (

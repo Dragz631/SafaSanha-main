@@ -143,7 +143,7 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
         {/* TOPO DO MODAL */}
         <div className="bg-slate-950 text-white p-4 pb-3 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
+            <div className="w-9 h-9 rounded-2xl bg-lime-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
               <Compass className="w-5 h-5" />
             </div>
             <div>
@@ -172,7 +172,7 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="Buscar rua do Caju ou Manilha..."
-              className="w-full pl-8 pr-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-8 pr-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-lime-500"
             />
             {searchFilter && (
               <button
@@ -205,7 +205,7 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
                   key={`street-item-${street}-${idx}`}
                   className={`rounded-2xl border transition-all p-3 flex items-center justify-between gap-2.5 ${
                     isActive
-                      ? 'bg-emerald-500/10 border-emerald-500 ring-1 ring-emerald-500/30'
+                      ? 'bg-emerald-500/10 border-emerald-500 ring-1 ring-lime-500/30'
                       : isManilha
                       ? 'bg-amber-400/5 border-amber-400/40 hover:border-amber-400/70'
                       : 'bg-slate-900 border-slate-800 hover:border-slate-700'
@@ -222,7 +222,7 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
                       />
                       <button
                         onClick={() => handleSaveEdit(street)}
-                        className="p-1.5 bg-emerald-600 text-white rounded-lg cursor-pointer"
+                        className="p-1.5 bg-lime-600 text-slate-950 rounded-lg cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                       </button>
@@ -247,7 +247,7 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
                         <div
                           className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 font-black ${
                             isActive
-                              ? 'bg-emerald-600 text-white'
+                              ? 'bg-lime-600 text-slate-950'
                               : isManilha
                               ? 'bg-amber-400 text-slate-950'
                               : 'bg-slate-800 text-slate-300'
@@ -314,7 +314,7 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
                         </button>
 
                         {isActive ? (
-                          <span className="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl">
+                          <span className="bg-lime-600 text-slate-950 text-[10px] font-black px-2.5 py-1.5 rounded-xl">
                             Ativa
                           </span>
                         ) : (
@@ -368,7 +368,7 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
                     onClose();
                   }
                 }}
-                className="px-3 py-2 bg-emerald-600 text-white font-black text-xs rounded-xl cursor-pointer hover:bg-emerald-500"
+                className="px-3 py-2 bg-lime-600 text-slate-950 font-black text-xs rounded-xl cursor-pointer hover:bg-lime-500"
               >
                 + Adicionar "{searchFilter}" no Caju
               </button>
@@ -384,12 +384,12 @@ export const RegionStreetsModal: React.FC<RegionStreetsModalProps> = ({
               value={newStreetName}
               onChange={(e) => setNewStreetName(e.target.value)}
               placeholder="Cadastrar outra rua do Caju..."
-              className="flex-1 px-3 py-2 bg-slate-900 border border-slate-700/80 focus:border-emerald-500 rounded-xl text-xs font-bold text-slate-100 placeholder-slate-500 focus:outline-none"
+              className="flex-1 px-3 py-2 bg-slate-900 border border-slate-700/80 focus:border-lime-500 rounded-xl text-xs font-bold text-slate-100 placeholder-slate-500 focus:outline-none"
             />
             <button
               type="submit"
               disabled={!newStreetName.trim()}
-              className="py-2 px-3.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-black text-xs rounded-xl shadow-xs flex items-center gap-1 cursor-pointer shrink-0"
+              className="py-2 px-3.5 bg-lime-600 hover:bg-lime-500 disabled:opacity-50 text-slate-950 font-black text-xs rounded-xl shadow-xs flex items-center gap-1 cursor-pointer shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Adicionar</span>

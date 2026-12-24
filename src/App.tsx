@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Header } from './components/Header';
-import { FloatingMoneyReward } from './components/FloatingMoneyReward';
 import { CashCelebrationBurst } from './components/CashCelebrationBurst';
 import { StreetPackageManager } from './components/StreetPackageManager';
 import { GeneralSummaryTab } from './components/GeneralSummaryTab';
@@ -52,6 +51,8 @@ import {
   lerSessaoConta,
   gravarSessaoConta,
 } from './utils/hubStorage';
+import { filaDeFotos, useFotos } from './fotos/fila';
+import { AvisoDasFotos } from './fotos/FotosDaEntrega';
 import { ErroTransporte, gravarUrlHub, lerUrlHub, transporteHttp } from './utils/transporteHub';
 import { type DadosNovaConta, type SessaoConta, classificarErroConta } from './domain/conta';
 import type { RetornoLogin } from './components/LoginHub';
@@ -216,6 +217,12 @@ function Conteudo() {
     const novos = detectarEventos(deliveriesAnteriores.current, deliveries, ajudanteHub?.id);
     deliveriesAnteriores.current = deliveries;
     if (novos.length > 0) setSaidaHub((s) => acumularSaida(s, novos));
+    // As fotos seguem o desfecho: entregou, elas podem ir; não entregou, não provam nada.
+    const ids = (tipo: string) => novos.filter((e) => e.tipo === tipo).map((e) => e.hub_pacote_id);
+    const entregues = ids('ENTREGA_REGISTRADA');
+    const naoEntregues = ids('INSUCESSO_REGISTRADO');
+    if (entregues.length > 0) void filaDeFotos.liberar(entregues);
+    if (naoEntregues.length > 0) void filaDeFotos.descartar(naoEntregues);
   }, [deliveries, ajudanteHub]);
 
   const trocarLista = (lista: DeliveryData[]) => {
@@ -362,14 +369,24 @@ function Conteudo() {
    * com aviso claro. `automatico` = chamada do sincronismo periódico: sem mensagens quando nada mudou.
    */
   const buscandoCarga = useRef(false);
+  const marcaDaCarga = useRef<{ perfil: string; marca: string; pacotes: number } | null>(null);
   const buscarCargaHub = async (perfil = ajudanteHub, _lista = deliveries, automatico = false) => {
     if (!perfil || !transporte) return;
     // Uma busca por vez: login, 15 s, foco e visibilidade disparam quase juntos e se atropelavam (duas cargas "recebidas" no mesmo segundo).
     if (buscandoCarga.current) return;
     buscandoCarga.current = true;
     try {
-      const [doc] = await transporte.cargasDoPerfil(perfil.id);
+      // A pergunta automática leva a marca do que já chegou. Se sumiu pacote daqui (limpou a lista), pede tudo de novo.
+      const noAparelho = deliveriesRef.current.filter((d) => d.hub?.ajudante_id === perfil.id).length;
+      const m = marcaDaCarga.current;
+      const r = await transporte.cargasDoPerfil(perfil.id, automatico && m?.perfil === perfil.id && noAparelho >= m.pacotes ? m.marca : undefined);
+      if (!r) return; // nada mudou no HUB
+      const [doc] = r.cargas;
+      const lembrar = () => {
+        marcaDaCarga.current = r.marca ? { perfil: perfil.id, marca: r.marca, pacotes: deliveriesRef.current.filter((d) => d.hub?.ajudante_id === perfil.id).length } : null;
+      };
       if (!doc) {
+        lembrar();
         setCargaOferecida(null);
         if (!automatico) setAvisoHub({ tipo: 'ok', texto: `Nenhuma carga ativa para ${perfil.nome} no HUB.` });
         return;
@@ -390,12 +407,14 @@ function Conteudo() {
       const retirados = retiradosDaCarga(v.carga, lista).remover.length;
       const paraEncaixar = semEncaixe(v.carga, lista);
       if (novos === 0 && retirados === 0 && paraEncaixar === 0) {
+        lembrar();
         setCargaOferecida(null);
         if (!automatico) setAvisoHub({ tipo: 'ok', texto: `Carga ${v.carga.carga.codigo} já está atualizada neste aparelho.` });
         return;
       }
       // É a carga DESTE perfil: entra direto, com aviso claro (carga de outro perfil nunca chega aqui).
       aplicarCarga(v.carga, lista, 'hub');
+      lembrar();
     } catch (e) {
       if (e instanceof ErroTransporte && e.status === 401 && sessaoConta) {
         handleEncerrarSessao({ expirada: true });
@@ -480,7 +499,24 @@ function Conteudo() {
       enviandoAuto.current = false;
     }
   };
+  /** As fotos vão por conta própria, no mesmo ritmo da entrega. Sem internet, esperam no celular. */
+  const { fotos } = useFotos();
+  const fotosNaFila = fotos.filter((f) => f.estado === 'na_fila').length;
+  const enviarFotosRef = useRef<(jaEHora?: boolean) => Promise<void>>(async () => undefined);
+  enviarFotosRef.current = async (jaEHora = false) => {
+    if (!transporte || !ajudanteHub || navigator.onLine === false) return;
+    await filaDeFotos.enviar((f) => transporte.enviarFoto(f), ajudanteHub.id, { jaEHora });
+  };
   const pendentesDeEnvio = saidaHub.filter((e) => !e.exportado_em).length;
+  // Foto nova na fila, ou o HUB acabou de receber a entrega que ela esperava: tenta já.
+  useEffect(() => {
+    if (fotosNaFila > 0) void enviarFotosRef.current(pendentesDeEnvio === 0);
+  }, [fotosNaFila, pendentesDeEnvio, ajudanteHub, transporte]);
+  useEffect(() => {
+    const voltou = () => void enviarFotosRef.current(true);
+    window.addEventListener('online', voltou);
+    return () => window.removeEventListener('online', voltou);
+  }, []);
   useEffect(() => {
     if (pendentesDeEnvio > 0) enviarAutomaticoRef.current();
   }, [pendentesDeEnvio, ajudanteHub, transporte]);
@@ -490,6 +526,7 @@ function Conteudo() {
     const tick = () => {
       buscarRef.current(undefined, undefined, true);
       enviarAutomaticoRef.current();
+      void enviarFotosRef.current();
     };
     const id = window.setInterval(tick, 15000);
     const aoVoltar = () => document.visibilityState === 'visible' && tick();
@@ -722,7 +759,7 @@ function Conteudo() {
   };
 
   return (
-    <div className="dark min-h-screen font-sans flex flex-col antialiased bg-[#090d16] text-slate-100 selection:bg-emerald-500 selection:text-white">
+    <div className="dark min-h-screen font-sans flex flex-col antialiased bg-slate-950 text-slate-100 selection:bg-lime-500 selection:text-slate-950">
       <AvisoArmazenamento />
 
       <Header
@@ -808,7 +845,7 @@ function Conteudo() {
         {activeTab === 'associacao' && <AssociationTab />}
       </main>
 
-      <FloatingMoneyReward />
+      <AvisoDasFotos entregas={deliveries} />
       <CashCelebrationBurst />
 
       <CloseDayModal

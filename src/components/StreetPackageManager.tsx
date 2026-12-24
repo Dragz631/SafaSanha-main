@@ -568,7 +568,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
 
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1 text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shadow-xs shadow-emerald-400/50"></span>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shadow-xs shadow-lime-400/50"></span>
                 <span>{deliveredCount} entregues</span>
               </div>
 
@@ -601,7 +601,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
                 onClick={() => onSelectStreet(st)}
                 className={`h-9 px-3.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 touch-manipulation ${
                   isCurrent
-                    ? 'bg-emerald-500 text-slate-950 font-black shadow-sm'
+                    ? 'bg-lime-500 text-slate-950 font-black shadow-sm'
                     : isMan
                     ? 'bg-amber-400/15 text-amber-300 hover:bg-amber-400/25 border border-amber-400/30'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-750 hover:text-white border border-slate-700/60'
@@ -705,7 +705,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
             onClick={() => setCadastroTab('rapido')}
             className={`h-10 px-3 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation ${
               cadastroTab === 'rapido'
-                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                ? 'bg-lime-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
             }`}
           >
@@ -721,7 +721,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
             }}
             className={`h-10 px-3 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation ${
               cadastroTab === 'digitar'
-                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                ? 'bg-lime-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
             }`}
           >
@@ -772,7 +772,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
                   value={quickHouseNumber}
                   onChange={(e) => setQuickHouseNumber(e.target.value)}
                   placeholder="Nº Casa"
-                  className="w-full h-12 px-3 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-lg font-black text-center focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                  className="w-full h-12 px-3 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-lg font-black text-center focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
                 />
               </div>
 
@@ -784,7 +784,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
                   value={quickComplement}
                   onChange={(e) => setQuickComplement(e.target.value)}
                   placeholder="Compl. (Apto, Bloco...)"
-                  className="w-full h-12 px-3 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-sm font-bold text-center focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                  className="w-full h-12 px-3 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-sm font-bold text-center focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
                 />
               </div>
 
@@ -822,13 +822,13 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
                   value={quickClientName}
                   onChange={(e) => setQuickClientName(e.target.value)}
                   placeholder="Nome do Morador (Opcional)"
-                  className="w-full h-12 px-3.5 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                  className="w-full h-12 px-3.5 bg-slate-950 text-white placeholder-slate-500 border border-slate-700/80 rounded-xl text-sm font-medium focus:outline-none focus:border-lime-500 focus:ring-1 focus:ring-lime-500"
                 />
               </div>
 
               <button
                 type="submit"
-                className="h-12 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-sm rounded-xl shadow-md cursor-pointer shrink-0 flex items-center gap-1.5 transition-all touch-manipulation"
+                className="h-12 px-5 bg-lime-500 hover:bg-lime-400 active:scale-95 text-slate-950 font-black text-sm rounded-xl shadow-md cursor-pointer shrink-0 flex items-center gap-1.5 transition-all touch-manipulation"
                 title="Adicionar Pacote e Salvar na Memória"
               >
                 <Plus className="w-5 h-5 stroke-[2.5]" />
@@ -851,7 +851,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
                   }}
                   className={`h-7 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center ${
                     quickComplement.toLowerCase().includes(chip.trim().toLowerCase())
-                      ? 'bg-emerald-500 text-slate-950 font-black'
+                      ? 'bg-lime-500 text-slate-950 font-black'
                       : 'bg-slate-800/80 hover:bg-slate-750 text-slate-300 border border-slate-700/60'
                   }`}
                 >
@@ -894,7 +894,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
                 ? 'Buscar por Rua (Ex: Rua B), nº ou morador...'
                 : 'Buscar por Nº casa, morador ou pacote...'
             }
-            className="w-full h-11 pl-10 pr-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-bold"
+            className="w-full h-11 pl-10 pr-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-lime-500 font-bold"
           />
         </div>
 
@@ -926,7 +926,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
               onClick={() => setFilterStatus('entregue')}
               className={`h-9 px-3 rounded-xl cursor-pointer shrink-0 transition-all ${
                 filterStatus === 'entregue'
-                  ? 'bg-emerald-500 text-slate-950 font-black shadow-sm'
+                  ? 'bg-lime-500 text-slate-950 font-black shadow-sm'
                   : 'bg-slate-800 text-emerald-400 hover:bg-slate-750 border border-slate-700/50'
               }`}
             >
@@ -999,7 +999,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
             onClick={() => setViewMode('grouped')}
             className={`h-9 px-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation ${
               viewMode === 'grouped'
-                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                ? 'bg-lime-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -1014,7 +1014,7 @@ export const StreetPackageManager: React.FC<StreetPackageManagerProps> = ({
             onClick={() => setViewMode('individual')}
             className={`h-9 px-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation ${
               viewMode === 'individual'
-                ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                ? 'bg-lime-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >

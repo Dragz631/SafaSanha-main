@@ -77,7 +77,7 @@ export const CloseDayModal: React.FC<CloseDayModalProps> = ({
         {/* CABEÇALHO DO MODAL */}
         <div className="bg-slate-950 text-white p-4 pb-3 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
+            <div className="w-9 h-9 rounded-2xl bg-lime-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
               <Archive className="w-5 h-5" />
             </div>
             <div>
@@ -107,7 +107,7 @@ export const CloseDayModal: React.FC<CloseDayModalProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 <span>Entregas Concluídas (Sobem para o Histórico)</span>
               </div>
-              <span className="bg-emerald-600 text-white font-black text-xs px-2.5 py-1 rounded-xl">
+              <span className="bg-lime-600 text-slate-950 font-black text-xs px-2.5 py-1 rounded-xl">
                 {deliveredList.length} pacotes
               </span>
             </div>
@@ -214,7 +214,7 @@ export const CloseDayModal: React.FC<CloseDayModalProps> = ({
           <button
             onClick={handleExecuteCloseDay}
             disabled={isProcessing || deliveries.length === 0}
-            className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-black text-sm rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
+            className="w-full py-3 bg-lime-600 hover:bg-lime-500 disabled:opacity-50 text-slate-950 font-black text-sm rounded-2xl shadow-lg shadow-lime-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>

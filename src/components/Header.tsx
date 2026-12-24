@@ -33,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           {/* Logo & Nome */}
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black shadow-xs shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-lime-500 text-slate-950 flex items-center justify-center font-black shadow-xs shrink-0">
               <Package className="w-4 h-4" />
             </div>
             <div>
@@ -102,7 +102,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => onTabChange('ruas')}
               className={`py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'ruas'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-lime-600 text-slate-950 shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -114,7 +114,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => onTabChange('resumo')}
               className={`py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'resumo'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-lime-600 text-slate-950 shadow-xs'
                   : 'text-slate-400 hover:text-white'
               }`}
             >

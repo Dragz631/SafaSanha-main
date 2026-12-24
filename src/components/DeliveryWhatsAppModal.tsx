@@ -30,6 +30,7 @@ import { useMemoria } from '../state/MemoriaContext';
 import { registrarRecebedor, sugerirRecebedores } from '../domain/memoria';
 import { interpretarComplemento } from '../domain/endereco';
 import { aplicarEntrega, aplicarInsucesso } from '../domain/entrega';
+import { FotosDaEntrega, useProva } from '../fotos/FotosDaEntrega';
 
 interface DeliveryWhatsAppModalProps {
   isOpen?: boolean;
@@ -459,6 +460,9 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
   };
 
   const activePreset = RECEIVER_PRESETS.find(p => p.id === receiverType);
+  const daEntrega = useMemo(() => (delivery ? [delivery] : []), [delivery]);
+  const prova = useProva(daEntrega);
+  const semFoto = mode === 'entrega' && prova.temHub && !prova.completa;
 
   if (!isOpen || !delivery) return null;
 
@@ -522,7 +526,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                 onClick={() => setMode('entrega')}
                 className={`flex-1 h-9 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer touch-manipulation ${
                   mode === 'entrega'
-                    ? 'bg-emerald-600 text-white shadow-xs'
+                    ? 'bg-lime-600 text-slate-950 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -552,7 +556,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
             {/* Banner de Entrega Concluída */}
             <div className="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/50 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black shadow-xs shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-lime-600 text-slate-950 flex items-center justify-center font-black shadow-xs shrink-0">
                   <Check className="w-5 h-5 stroke-[3]" />
                 </div>
                 <div>
@@ -568,6 +572,8 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                 </div>
               </div>
             </div>
+
+            <FotosDaEntrega entregas={daEntrega} concluida />
 
             {/* Informações de Quem Recebeu */}
             <div className="bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 space-y-2">
@@ -605,7 +611,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                   onClick={handleCopyReceipt}
                   className={`h-7 px-2.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer touch-manipulation ${
                     copied
-                      ? 'bg-emerald-600 text-white border-emerald-600 font-black'
+                      ? 'bg-lime-600 text-slate-950 border-emerald-600 font-black'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -624,6 +630,8 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
           /* CASO 2: FORMULÁRIO DE REGISTRO / EDIÇÃO DE RECEBEDOR */
           <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1 text-xs">
             
+            {mode === 'entrega' && !isAlreadyDelivered && <FotosDaEntrega entregas={daEntrega} concluida={false} abrirSozinha />}
+
             {/* SELEÇÃO DE RECEBEDOR (MODO ENTREGA) */}
             {mode === 'entrega' && (
               <div className="space-y-2">
@@ -650,14 +658,14 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                         }}
                         className={`min-h-[50px] p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer touch-manipulation active:scale-95 ${
                           isSelected
-                            ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-950 dark:text-emerald-100 font-black shadow-xs ring-2 ring-emerald-500/20'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-950 dark:text-emerald-100 font-black shadow-xs ring-2 ring-lime-500/20'
                             : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-700 dark:text-slate-300 font-bold'
                         }`}
                       >
                         <div
                           className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                             isSelected
-                              ? 'bg-emerald-600 text-white'
+                              ? 'bg-lime-600 text-slate-950'
                               : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-600'
                           }`}
                         >
@@ -718,7 +726,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                       value={receiverCustomText}
                       onChange={(e) => setReceiverCustomText(e.target.value)}
                       placeholder="Ex: Porteiro José / Portaria bloco B"
-                      className="w-full h-11 px-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900"
+                      className="w-full h-11 px-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-lime-500 focus:bg-white dark:focus:bg-slate-900"
                       autoFocus={savedDoormen.length === 0}
                     />
                   </div>
@@ -751,7 +759,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                               onClick={() => setFamilyRelation(rel)}
                               className={`h-9 px-2 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation active:scale-95 flex items-center justify-center ${
                                 isSelected
-                                  ? 'bg-emerald-600 text-white shadow-xs ring-2 ring-emerald-500/20'
+                                  ? 'bg-lime-600 text-slate-950 shadow-xs ring-2 ring-lime-500/20'
                                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 font-bold'
                               }`}
                             >
@@ -772,7 +780,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                         value={familyName}
                         onChange={(e) => setFamilyName(e.target.value)}
                         placeholder="Ex: Lucas, Dona Maria..."
-                        className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-lime-500"
                       />
                     </div>
 
@@ -834,7 +842,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                             onClick={() => setNeighborNumber(loc)}
                             className={`h-8 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                               neighborNumber === loc
-                                ? 'bg-emerald-600 text-white shadow-xs'
+                                ? 'bg-lime-600 text-slate-950 shadow-xs'
                                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300'
                             }`}
                           >
@@ -848,7 +856,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                         value={neighborNumber}
                         onChange={(e) => setNeighborNumber(e.target.value)}
                         placeholder="Ex: 144 ou Casa ao lado"
-                        className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-lime-500"
                         autoFocus
                       />
                     </div>
@@ -863,7 +871,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                         value={neighborName}
                         onChange={(e) => setNeighborName(e.target.value)}
                         placeholder="Ex: Dona Maria, Seu Carlos..."
-                        className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-lime-500"
                       />
                     </div>
 
@@ -916,7 +924,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                           onClick={() => setReceiverCustomText(opt)}
                           className={`h-8 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             receiverCustomText === opt
-                              ? 'bg-emerald-600 text-white shadow-xs'
+                              ? 'bg-lime-600 text-slate-950 shadow-xs'
                               : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                           }`}
                         >
@@ -929,7 +937,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                       value={receiverCustomText}
                       onChange={(e) => setReceiverCustomText(e.target.value)}
                       placeholder="Ex: Por baixo do portão, na grade..."
-                      className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-lime-500"
                     />
                   </div>
                 )}
@@ -946,7 +954,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                       value={receiverCustomText}
                       onChange={(e) => setReceiverCustomText(e.target.value)}
                       placeholder="Ex: Nome da pessoa ou detalhes"
-                      className="w-full h-11 px-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900"
+                      className="w-full h-11 px-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-lime-500 focus:bg-white dark:focus:bg-slate-900"
                       autoFocus
                     />
                   </div>
@@ -1019,7 +1027,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                         type="text"
                         value={clientName}
                         onChange={(e) => setClientName(e.target.value)}
-                        className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-800 dark:text-white focus:outline-none focus:border-lime-500"
                       />
                     </div>
                     <div>
@@ -1028,7 +1036,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                         type="text"
                         value={houseNumber}
                         onChange={(e) => setHouseNumber(e.target.value)}
-                        className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-800 dark:text-white focus:outline-none focus:border-lime-500"
                       />
                     </div>
                   </div>
@@ -1039,7 +1047,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                       value={complement}
                       onChange={(e) => setComplement(e.target.value)}
                       placeholder="Apt, Bloco, Casa..."
-                      className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full h-9 px-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-bold text-slate-800 dark:text-white focus:outline-none focus:border-lime-500"
                     />
                   </div>
                 </div>
@@ -1067,7 +1075,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyReceipt}
-                className="w-full h-14 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer touch-manipulation active:scale-[0.99]"
+                className="w-full h-14 bg-lime-600 hover:bg-lime-500 active:bg-lime-700 text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-lime-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer touch-manipulation active:scale-[0.99]"
               >
                 {copied ? <Check className="w-5 h-5 stroke-[2.5]" /> : <Copy className="w-5 h-5 stroke-[2.5]" />}
                 <span>{copied ? '✓ Texto Copiado com Sucesso!' : '📋 Copiar Texto da Entrega'}</span>
@@ -1101,7 +1109,7 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
                   setIsEditingReceipt(false);
                   onClose();
                 }}
-                className="w-full h-14 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer touch-manipulation active:scale-[0.99]"
+                className="w-full h-14 bg-lime-600 hover:bg-lime-500 active:bg-lime-700 text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-lime-600/20 flex items-center justify-center gap-2 cursor-pointer touch-manipulation active:scale-[0.99]"
               >
                 <Check className="w-5 h-5 stroke-[2.5]" />
                 <span>Salvar Correções no Registro</span>
@@ -1124,16 +1132,18 @@ export const DeliveryWhatsAppModal: React.FC<DeliveryWhatsAppModalProps> = ({
               <button
                 type="button"
                 onClick={(e) => handleCopyAndComplete(e)}
-                className={`w-full h-14 text-white font-black text-sm sm:text-base rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all select-none cursor-pointer touch-manipulation active:scale-[0.99] ${
-                  mode === 'entrega'
-                    ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20 active:bg-emerald-700'
+                className={`w-full h-14 text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all select-none cursor-pointer touch-manipulation active:scale-[0.99] ${
+                  semFoto
+                    ? 'bg-slate-800 border border-slate-600 shadow-none'
+                    : mode === 'entrega'
+                    ? 'bg-lime-600 hover:bg-lime-500 shadow-lime-600/20 active:bg-lime-700'
                     : 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/20 active:bg-rose-700'
                 }`}
               >
                 <Copy className="w-5 h-5 stroke-[2.5]" />
                 <span>
                   {mode === 'entrega'
-                    ? 'Copiar Texto e Concluir (+2 🪙)'
+                    ? semFoto ? 'Copiar e concluir sem foto' : 'Copiar Texto e Concluir (+2 🪙)'
                     : 'Copiar Texto e Marcar Insucesso'}
                 </span>
               </button>
