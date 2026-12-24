@@ -392,6 +392,29 @@ function faltaIdentidade(d: DeliveryData, ident: IdentidadeRua): boolean {
   return !!ident.caixa && !d.hub.caixa;
 }
 
+/**
+ * O MESMO pacote do HUB nunca aparece duas vezes no aparelho (identidade = id do pacote no HUB).
+ * Se por corrida entre buscas sobrar uma cópia, fica a que tem desfecho (entregue/insucesso) — senão a primeira da lista.
+ * Pacotes sem vínculo com o HUB (cadastrados à mão) não são tocados.
+ */
+export function deduplicarPacotesHub(lista: DeliveryData[]): DeliveryData[] {
+  const escolhido = new Map<string, DeliveryData>();
+  for (const d of lista) {
+    if (!d.hub) continue;
+    const k = d.hub.pacote_id;
+    const atual = escolhido.get(k);
+    if (!atual || (semDesfecho(atual) && !semDesfecho(d))) escolhido.set(k, d);
+  }
+  const vistos = new Set<string>();
+  return lista.filter((d) => {
+    if (!d.hub) return true;
+    const k = d.hub.pacote_id;
+    if (vistos.has(k) || escolhido.get(k) !== d) return false;
+    vistos.add(k);
+    return true;
+  });
+}
+
 const semDesfecho = (d: DeliveryData) => !statusEntregue(d) && d.status !== 'insucesso';
 
 /** Pacotes da carga já no aparelho que ainda não foram encaixados pela identidade do HUB (cargas antigas). */

@@ -21,6 +21,7 @@ import {
   acumularSaida,
   cargaDoPerfil,
   chaveRegiao,
+  deduplicarPacotesHub,
   detectarEventos,
   encerrarSessao,
   iniciarSessao,
@@ -207,6 +208,10 @@ function Conteudo() {
 
   // Qualquer entrega ou insucesso de um pacote da carga (por qualquer tela) vira evento na fila para o HUB.
   const deliveriesAnteriores = useRef(deliveries);
+  // Lista MAIS RECENTE (a que a próxima busca de carga deve usar): uma busca que termina depois de outra
+  // não pode trabalhar em cima de uma lista velha e desfazer o que acabou de acontecer (entregas, pacotes recebidos).
+  const deliveriesRef = useRef(deliveries);
+  deliveriesRef.current = deliveries;
   useEffect(() => {
     const novos = detectarEventos(deliveriesAnteriores.current, deliveries, ajudanteHub?.id);
     deliveriesAnteriores.current = deliveries;
@@ -215,6 +220,7 @@ function Conteudo() {
 
   const trocarLista = (lista: DeliveryData[]) => {
     deliveriesAnteriores.current = lista; // chegar/sair da tela não é acontecimento
+    deliveriesRef.current = lista;
     setDeliveries(lista);
   };
 
@@ -303,7 +309,7 @@ function Conteudo() {
       setSavedStreets((prev) => [...prev, ...r.cardsCriados.filter((c) => !prev.some((s) => chaveTexto(s) === chaveTexto(c)))]);
     }
     atualizar(() => r.memoria);
-    const listaFinal = [...r.novos, ...lista.filter((d) => !ret.remover.includes(d.id_entrega)).map((d) => trocados.get(d.id_entrega) ?? d)];
+    const listaFinal = deduplicarPacotesHub([...r.novos, ...lista.filter((d) => !ret.remover.includes(d.id_entrega)).map((d) => trocados.get(d.id_entrega) ?? d)]);
     trocarLista(listaFinal);
     // Carga NOVA: as Rotas passam a ser só o que o ajudante recebeu (não as 8 ruas de sempre).
     // Carga já conhecida (atualização): só acrescenta — o efeito das ruas dos pacotes cuida disso.
@@ -355,8 +361,12 @@ function Conteudo() {
    * Busca no HUB a carga do PERFIL ativo e, se houver novidade (ruas repassadas/retiradas), carrega na hora
    * com aviso claro. `automatico` = chamada do sincronismo periódico: sem mensagens quando nada mudou.
    */
-  const buscarCargaHub = async (perfil = ajudanteHub, lista = deliveries, automatico = false) => {
+  const buscandoCarga = useRef(false);
+  const buscarCargaHub = async (perfil = ajudanteHub, _lista = deliveries, automatico = false) => {
     if (!perfil || !transporte) return;
+    // Uma busca por vez: login, 15 s, foco e visibilidade disparam quase juntos e se atropelavam (duas cargas "recebidas" no mesmo segundo).
+    if (buscandoCarga.current) return;
+    buscandoCarga.current = true;
     try {
       const [doc] = await transporte.cargasDoPerfil(perfil.id);
       if (!doc) {
@@ -374,6 +384,7 @@ function Conteudo() {
         return;
       }
       avisarRepasse(v.carga);
+      const lista = deliveriesRef.current; // a lista de AGORA, não a de quando a busca começou
       const naTela = new Set(lista.map((d) => d.hub?.pacote_id).filter(Boolean));
       const novos = v.carga.pacotes.filter((p) => !naTela.has(p.hub_pacote_id)).length;
       const retirados = retiradosDaCarga(v.carga, lista).remover.length;
@@ -393,6 +404,8 @@ function Conteudo() {
       if (!automatico) {
         setAvisoHub({ tipo: 'erro', texto: e instanceof ErroTransporte ? `${e.message}. Use o arquivo da carga.` : (e as Error).message });
       }
+    } finally {
+      buscandoCarga.current = false;
     }
   };
 

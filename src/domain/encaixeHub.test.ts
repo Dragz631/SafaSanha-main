@@ -10,6 +10,7 @@ import {
   type DocumentoCarga,
   type PacoteCarga,
   cargaDoPerfil,
+  deduplicarPacotesHub,
   chaveRegiao,
   podeCarregar,
   receberCarga,
@@ -256,5 +257,18 @@ describe('catálogo completo de caixas do HUB (V0.5)', () => {
     );
     expect(r.cardsCriados).toEqual([]);
     expect(r.novos[0].rua_operacional).toBe('Diversos');
+  });
+});
+
+describe('o mesmo pacote do HUB nunca aparece duas vezes', () => {
+  it('cópias do mesmo pacote (corrida entre buscas) viram uma só; a entregue vence; pacote manual não é tocado', () => {
+    const r = receberCarga(memoriaVazia(), carga([pac('Rua General Gurjão', null, { hub_pacote_id: 'dup1' })]), [], AGORA, CATALOGO);
+    const pendente = r.novos[0];
+    const entregue = { ...pendente, status: 'entregue' as const };
+    const manual = { ...pendente, id_entrega: 'manual1', hub: undefined };
+    const lista = deduplicarPacotesHub([pendente, { ...pendente }, entregue, manual]);
+    expect(lista.filter((d) => d.hub?.pacote_id === 'dup1')).toEqual([entregue]);
+    expect(lista).toContain(manual);
+    expect(lista).toHaveLength(2);
   });
 });
