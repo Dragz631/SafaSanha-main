@@ -95,42 +95,44 @@ export const saveCompletedHistory = (history: CompletedDayRecord[]): boolean => 
   return gravarJSON(HISTORY_STORAGE_KEY, history);
 };
 
+const TIPO_DE_RECEBEDOR: Record<string, string> = { proprio_morador: 'Próprio Morador', vizinho: 'Vizinho', associacao: 'Associação de Moradores', estabelecimento: 'Estabelecimento', portaria: 'Portaria', familiar: 'Familiar', terceiros: 'Terceiros', local_seguro: 'Local seguro' };
+
 /**
  * Garante que o pacote tenha uma linha do tempo (timeline) completa e consistente
  */
 export const ensurePackageTimeline = (delivery: DeliveryData): DeliveryTimelineEvent[] => {
-  if (delivery.historico_timeline && delivery.historico_timeline.length > 0) {
-    return delivery.historico_timeline;
-  }
-
-  const events: DeliveryTimelineEvent[] = [];
+  const guardados = delivery.historico_timeline ?? [];
+  const temAtual = (tipo: DeliveryTimelineEvent['tipo']) => guardados.some((e) => e.tipo === tipo);
+  const events: DeliveryTimelineEvent[] = [...guardados];
   const entradaTime = delivery.data_hora_entrada || delivery.data_original_recebimento || delivery.data_hora;
 
-  // 1. Evento de Entrada
-  events.push({
-    id: `evt_in_${delivery.id_entrega}`,
-    timestamp: entradaTime,
-    tipo: 'entrada_app',
-    titulo: '📥 Entrada no LogiScan / Custódia do Entregador',
-    descricao: `Pacote recebido da J&T Express e registrado para a rota do Caju.`,
-    detalhes: `Código: ${delivery.codigo_pacote} • Destinatário: ${delivery.nome_destinatario || 'Morador'}`,
-  });
+  if (guardados.length === 0) {
+    // 1. Evento de Entrada
+    events.push({
+      id: `evt_in_${delivery.id_entrega}`,
+      timestamp: entradaTime,
+      tipo: 'entrada_app',
+      titulo: '📥 Entrada no LogiScan / Custódia do Entregador',
+      descricao: delivery.hub ? `Chegou pela rota ${delivery.hub.carga_codigo} do HUB.` : 'Guardado à mão neste celular.',
+      detalhes: `Código: ${delivery.codigo_pacote} • Destinatário: ${delivery.nome_destinatario || 'Morador'}`,
+    });
 
-  // 2. Evento de Em Rota
-  const rua = delivery.sub_rua_manilha
-    ? `${delivery.sub_rua_manilha} (Manilha • Caju)`
-    : `${delivery.endereco_rua || 'Caju'}, Nº ${delivery.numero_casa || 'S/N'}`;
+    // 2. Evento de Em Rota
+    const rua = delivery.sub_rua_manilha
+      ? `${delivery.sub_rua_manilha} (Manilha • Caju)`
+      : `${delivery.endereco_rua || 'Caju'}, Nº ${delivery.numero_casa || 'S/N'}`;
 
-  events.push({
-    id: `evt_route_${delivery.id_entrega}`,
-    timestamp: entradaTime,
-    tipo: 'em_rota',
-    titulo: '🚚 Em Rota no Caju',
-    descricao: `Pacote alocado na rota para entrega em: ${rua}`,
-  });
+    events.push({
+      id: `evt_route_${delivery.id_entrega}`,
+      timestamp: entradaTime,
+      tipo: 'em_rota',
+      titulo: '🚚 Em Rota no Caju',
+      descricao: `Pacote alocado na rota para entrega em: ${rua}`,
+    });
+  }
 
   // 3. Evento de Tentativa / Falha anterior (se houver)
-  if (delivery.status === 'insucesso' && delivery.motivo_insucesso) {
+  if (delivery.status === 'insucesso' && delivery.motivo_insucesso && !temAtual('tentativa_insucesso')) {
     events.push({
       id: `evt_fail_${delivery.id_entrega}`,
       timestamp: delivery.data_hora,
@@ -141,8 +143,8 @@ export const ensurePackageTimeline = (delivery: DeliveryData): DeliveryTimelineE
     });
   }
 
-  // 4. Evento de Entrega Concluída (se entregue)
-  if (delivery.status === 'entregue' || delivery.status === 'concluido') {
+  // 4. Entrega concluída. Pacote do HUB entregue antes da V0.9 só tinha a chegada gravada: a linha sai do próprio registro.
+  if ((delivery.status === 'entregue' || delivery.status === 'concluido') && !temAtual('entrega_concluida')) {
     const entregaTime = delivery.data_hora_entrega || delivery.data_hora;
     events.push({
       id: `evt_done_${delivery.id_entrega}`,
@@ -150,7 +152,7 @@ export const ensurePackageTimeline = (delivery: DeliveryData): DeliveryTimelineE
       tipo: 'entrega_concluida',
       titulo: '✅ Entrega Concluída no Local (Prova Definitiva)',
       descricao: `Recebido por: ${delivery.recebedor_detalhes || 'Morador no endereço'}.`,
-      detalhes: `Tipo: ${delivery.recebedor_tipo === 'proprio_morador' ? 'Próprio Morador' : delivery.recebedor_tipo === 'vizinho' ? 'Vizinho' : delivery.recebedor_tipo === 'associacao' ? 'Associação de Moradores' : 'Estabelecimento'}`,
+      detalhes: `Tipo: ${TIPO_DE_RECEBEDOR[delivery.recebedor_tipo] ?? 'Outro'}`,
       foto_url: delivery.foto_local_path || delivery.foto_pacote_path,
     });
   }

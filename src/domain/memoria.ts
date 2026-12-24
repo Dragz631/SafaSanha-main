@@ -290,3 +290,25 @@ export function esquecerRecebedor(mem: MemoriaOperacional, destinoId: string, ch
     destinos: { ...mem.destinos, [destinoId]: { ...d, recebedores: d.recebedores.filter((r) => r.chave !== chaveRecebedor) } },
   };
 }
+
+/** Cada morador (ou unidade sem morador) de um destino, para listar e escolher com um toque. */
+export interface Entrada {
+  chave: string;
+  nome?: string;
+  pessoaChave?: string;
+  unidadeChave?: string;
+  unidadeRotulo?: string;
+}
+
+export function entradasDoDestino(d: DestinoConhecido): Entrada[] {
+  const lista: Entrada[] = [];
+  for (const u of d.unidades) {
+    if (u.pessoas.length === 0) lista.push({ chave: `${u.chave}|`, unidadeChave: u.chave, unidadeRotulo: u.rotulo });
+    for (const p of u.pessoas) {
+      lista.push({ chave: `${u.chave}|${p.chave}`, nome: p.nome, pessoaChave: p.chave, unidadeChave: u.chave, unidadeRotulo: u.rotulo });
+    }
+  }
+  for (const p of d.pessoas) lista.push({ chave: `|${p.chave}`, nome: p.nome, pessoaChave: p.chave });
+  if (lista.length === 0) lista.push({ chave: 'vazio' });
+  return lista;
+}

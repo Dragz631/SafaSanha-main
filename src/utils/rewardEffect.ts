@@ -1,34 +1,15 @@
-import React from 'react';
+import type { MouseEvent } from 'react';
 import confetti from 'canvas-confetti';
 
-export interface FloatingParticle {
-  id: number;
-  emoji: string;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  rotation: number;
-  scale: number;
+/** O que a tela mostra quando alguém entrega: quantas moedas e de quem era. */
+export interface Comemoracao {
+  moedas: number;
+  quem?: string;
 }
-
-export interface CelebrationEventData {
-  count: number;
-  clientName?: string;
-  originX: number;
-  originY: number;
-  particles: FloatingParticle[];
-}
-
-type CelebrationListener = (data: CelebrationEventData) => void;
-const listeners: Set<CelebrationListener> = new Set();
-
-export const onRewardTriggered = (fn: any) => onCelebration(fn);
-export const onCelebration = (fn: CelebrationListener) => {
-  listeners.add(fn);
-  return () => {
-    listeners.delete(fn);
-  };
+const ouvintes = new Set<(c: Comemoracao) => void>();
+export const aoComemorar = (f: (c: Comemoracao) => void) => {
+  ouvintes.add(f);
+  return () => void ouvintes.delete(f);
 };
 
 /**
@@ -104,14 +85,11 @@ export const playChaChingSound = () => {
   } catch (_e) {}
 };
 
-/**
- * Dispara a grande animação visual de dinheiro (moedas, notas, confetes e som)
- * Chamada exatamente ao clicar em "Abrir Zap com Texto de Entrega" ou "Salvar sem abrir Zap"
- */
+/** Entregou: som de caixa registradora, vibração, confete saindo do botão e o aviso no topo. */
 export const triggerCoinBurst = (
   count: number = 1,
   clientName?: string,
-  targetElementOrEvent?: React.MouseEvent | HTMLElement | null
+  targetElementOrEvent?: MouseEvent | HTMLElement | null
 ) => {
   // Som realista de caixa e moedas
   playChaChingSound();
@@ -186,34 +164,5 @@ export const triggerCoinBurst = (
     }, 120);
   } catch (_e) {}
 
-  // 2. Gera partículas visuais físicas de emojis (🪙, 💵, 💰, ✨, 💸)
-  const emojis = ['🪙', '💵', '💰', '✨', '💸', '🪙', '💵'];
-  const particles: FloatingParticle[] = [];
-  const particleCount = 14;
-
-  for (let i = 0; i < particleCount; i++) {
-    const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.4;
-    const speed = 120 + Math.random() * 180;
-    particles.push({
-      id: Date.now() + i + Math.random(),
-      emoji: emojis[i % emojis.length],
-      x: originScreenX,
-      y: originScreenY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 150, // Força para cima
-      rotation: Math.random() * 360,
-      scale: 0.9 + Math.random() * 0.5,
-    });
-  }
-
-  // Notifica todos os ouvintes visuais
-  listeners.forEach((fn) =>
-    fn({
-      count,
-      clientName,
-      originX: originScreenX,
-      originY: originScreenY,
-      particles,
-    })
-  );
+  ouvintes.forEach((f) => f({ moedas: count, quem: clientName }));
 };

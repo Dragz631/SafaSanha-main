@@ -16,7 +16,7 @@
   --color-lime-200: #f3fcb8; --color-lime-300: #ecfa94; --color-lime-400: #e6f97a; --color-lime-500: #dcf24a; --color-lime-600: #d2ea3c; --color-lime-700: #b9d12b; --color-lime-800: #6f7f1c; --color-lime-900: #3a4412; --color-lime-950: #1e240b;
   --color-emerald-50: #edf8f0; --color-emerald-100: #d8f0de; --color-emerald-200: #b9e6c5; --color-emerald-300: #a0dcb0; --color-emerald-400: #86d39a; --color-emerald-500: #62b679; --color-emerald-600: #3f8f57; --color-emerald-700: #327346; --color-emerald-800: #2a5a39; --color-emerald-900: #1f4229; --color-emerald-950: #13291a;
   --color-rose-50: #fbf6df; --color-rose-100: #f6ecc0; --color-rose-200: #f1e1a1; --color-rose-300: #ecd481; --color-rose-400: #e2c55f; --color-rose-500: #b99a35; --color-rose-600: #7a6420; --color-rose-700: #63511a; --color-rose-800: #4c3f16; --color-rose-900: #373010; --color-rose-950: #26210d;
-  --color-amber-200: #f5ecc8; --color-amber-300: #f0e2a8; --color-amber-400: #ead689; --color-amber-500: #d3bb61; --color-amber-600: #8f7a30; --color-amber-900: #373010; --color-amber-950: #26210d;
+  --color-amber-50: #fbf8e8; --color-amber-100: #f9f3dc; --color-amber-700: #63551f; --color-amber-800: #4c4118; --color-amber-200: #f5ecc8; --color-amber-300: #f0e2a8; --color-amber-400: #ead689; --color-amber-500: #d3bb61; --color-amber-600: #8f7a30; --color-amber-900: #373010; --color-amber-950: #26210d;
   --color-sky-100: #ece7d4; --color-sky-300: #d6d3bd; --color-sky-400: #c2c0a8; --color-sky-500: #dcf24a; --color-sky-800: #47503f; --color-sky-900: #2f372e; --color-sky-950: #1f2620;
   --color-blue-300: #d6d3bd; --color-blue-400: #c2c0a8; --color-blue-500: #9c9e88; --color-blue-600: #6d7262; --color-blue-900: #2f372e; --color-blue-950: #1f2620;
 }
@@ -26,7 +26,7 @@
     background-color: #0d110e;
     color: #f4efdf;
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;

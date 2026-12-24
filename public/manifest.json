@@ -1,10 +1,10 @@
 {
-  "name": "LogiScan Zap - Entregas",
+  "name": "LogiScan Street",
   "short_name": "LogiScan",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#16a34a",
+  "background_color": "#0d110e",
+  "theme_color": "#0d110e",
   "orientation": "portrait",
   "icons": [
     {

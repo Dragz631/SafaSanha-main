@@ -24,7 +24,7 @@ import { CompletedDayRecord, DeliveryData } from '../types';
 import { loadCompletedHistory, saveCompletedHistory } from '../utils/historyHelper';
 import { copyTextToClipboard } from '../utils/whatsappHelper';
 import { getStreetInfo } from '../data/cajuStreets';
-import { PackageTimelineModal } from './PackageTimelineModal';
+import { LinhaDoTempo } from '../rota/LinhaDoTempo';
 
 interface DeliveryHistoryModalProps {
   isOpen: boolean;
@@ -208,7 +208,7 @@ export const DeliveryHistoryModal: React.FC<DeliveryHistoryModalProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar por data (YYYY-MM-DD), rua, pacote ou morador..."
+              placeholder="Buscar rua, nome ou código ou morador..."
               className="w-full pl-9 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-lime-500 font-bold"
             />
           </div>
@@ -452,13 +452,7 @@ export const DeliveryHistoryModal: React.FC<DeliveryHistoryModalProps> = ({
       </div>
 
       {/* Modal de Linha do Tempo e Provas do Pacote */}
-      {selectedForTimeline && (
-        <PackageTimelineModal
-          isOpen={true}
-          delivery={selectedForTimeline}
-          onClose={() => setSelectedForTimeline(null)}
-        />
-      )}
+      {selectedForTimeline && <LinhaDoTempo p={selectedForTimeline} onFechar={() => setSelectedForTimeline(null)} />}
     </div>
   );
 };

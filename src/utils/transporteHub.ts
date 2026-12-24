@@ -98,7 +98,7 @@ export function transporteHttp(baseUrl: string, cred: CredenciaisConta = { token
         body: corpo === undefined ? undefined : imagem ? corpo : JSON.stringify(corpo),
       });
     } catch {
-      throw new ErroTransporte(`HUB não respondeu em ${baseUrl}`);
+      throw new ErroTransporte('Sem contato com o HUB agora');
     }
     const dados = await res.json().catch(() => ({}));
     // Token vencido (JWT dura ~1h): renova uma vez com o refresh token e repete o pedido.

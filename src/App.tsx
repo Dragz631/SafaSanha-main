@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { Header } from './components/Header';
-import { CashCelebrationBurst } from './components/CashCelebrationBurst';
-import { StreetPackageManager } from './components/StreetPackageManager';
-import { GeneralSummaryTab } from './components/GeneralSummaryTab';
-import { CloseDayModal } from './components/CloseDayModal';
-import { AssociationTab } from './components/AssociationTab';
-import { DailyStreetPickerModal } from './components/DailyStreetPickerModal';
+import { Carimbo } from './rota/Carimbo';
 import { DeliveryData } from './types';
 import { CAJU_PRIMARY_AREAS, DAILY_STREET_CARDS, MANILHA_SUB_STREETS } from './data/cajuStreets';
 import { MemoriaProvider, useMemoria } from './state/MemoriaContext';
-import { PainelHub } from './components/PainelHub';
+import { AvisosDoHub, EntrarNoHub, PainelHub, type PropsDoHub } from './components/PainelHub';
+import { type Aba, Barra, Topo } from './rota/Moldura';
+import { Associacao } from './rota/Associacao';
+import { FecharDia } from './rota/FecharDia';
+import { Resumo } from './rota/Resumo';
+import { Rota } from './rota/Rota';
+import { RuasDoDia } from './rota/RuasDoDia';
 import {
   type AjudanteHub,
   type CatalogoRuas,
@@ -59,7 +59,7 @@ import type { RetornoLogin } from './components/LoginHub';
 import { cardsDeCaixa, contarPacotes, ehAreaManilha, pacotesDaRua, rotasDoDia, ruasDosPacotes, statusEntregue } from './domain/ruas';
 import { dataLocal } from './domain/data';
 import { chaveTexto } from './domain/texto';
-import { gravarJSON, lerJSON, removerChave, useFalhasDeGravacao } from './utils/persistencia';
+import { gravarJSON, lerJSON, useFalhasDeGravacao } from './utils/persistencia';
 import { recuperarFotosDaFilaAntiga } from './utils/migracaoFotos';
 
 // Função para normalizar e remover duplicatas na lista de ruas
@@ -106,7 +106,7 @@ function AvisoArmazenamento() {
 }
 
 function Conteudo() {
-  const [activeTab, setActiveTab] = useState<'ruas' | 'resumo' | 'associacao'>(() => {
+  const [activeTab, setActiveTab] = useState<Aba>(() => {
     try {
       const tabParam = new URLSearchParams(window.location.search).get('tab');
       if (tabParam === 'resumo' || tabParam === 'associacao' || tabParam === 'ruas') return tabParam;
@@ -114,15 +114,17 @@ function Conteudo() {
     return 'ruas';
   });
 
-  const [activeStreet, setActiveStreet] = useState<string>('Rua Carlos Seidl');
-  const [isRegionModalOpen, setIsRegionModalOpen] = useState<boolean>(false);
+  const [guardando, setGuardando] = useState(false);
+  const [voceAberto, setVoceAberto] = useState(false);
+  const [recado, setRecado] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
   const [isCloseDayModalOpen, setIsCloseDayModalOpen] = useState<boolean>(false);
 
   // Seletor diário de ruas ("Qual as ruas de hoje?") — abre sozinho na primeira vez de cada dia.
   const [isDailyStreetPickerOpen, setIsDailyStreetPickerOpen] = useState<boolean>(() => {
     try {
       if (new URLSearchParams(window.location.search).get('tab') === 'resumo') return false;
-      return localStorage.getItem(DAILY_CONFIRMED_DATE_KEY) !== dataLocal();
+      // Com o HUB ligado, as ruas chegam com a rota: perguntar antes só atrapalha.
+      return !lerUrlHub() && localStorage.getItem(DAILY_CONFIRMED_DATE_KEY) !== dataLocal();
     } catch (_e) {
       return false;
     }
@@ -137,6 +139,8 @@ function Conteudo() {
 
   // Entregas do dia (começam vazias; nenhum dado de demonstração é injetado)
   const [deliveries, setDeliveries] = useState<DeliveryData[]>(carregarPacotes);
+  /** Ao abrir, cai na primeira rua que ainda tem pacote para entregar. */
+  const [activeStreet, setActiveStreet] = useState<string>(() => savedStreets.find((r) => contarPacotes(pacotesDaRua(deliveries, r)).pendentes > 0) ?? savedStreets[0]);
 
   useEffect(() => {
     gravarJSON(LOCAL_STORAGE_KEY, deliveries);
@@ -242,7 +246,7 @@ function Conteudo() {
       setPerfisHub(null);
       // HUB com login obrigatório (Vercel): a lista de perfis só existe depois de entrar — não é erro, não assusta.
       if (e instanceof ErroTransporte && (e.status === 401 || e.status === 403)) return;
-      setAvisoHub({ tipo: 'erro', texto: `${(e as Error).message}. Dá para usar o arquivo da carga.` });
+      setAvisoHub({ tipo: 'erro', texto: `${(e as Error).message}. Pode seguir: o que você fizer fica guardado no celular.` });
     }
   };
   useEffect(() => {
@@ -331,24 +335,17 @@ function Conteudo() {
       }
     }
     setCargaOferecida(null);
-    const partes = [`${r.novos.length} pacote(s) novo(s)`];
-    if (r.jaNoAparelho) partes.push(`${r.jaNoAparelho} já estavam no aparelho`);
-    if (ret.remover.length) partes.push(`${ret.remover.length} retirado(s) da carga pelo HUB`);
-    if (r.destinoPendente) partes.push(`${r.destinoPendente} com destino a confirmar`);
-    if (r.atualizados.length) partes.push(`${r.atualizados.length} encaixado(s) nos cards existentes`);
-    if (r.cardsCriados.length) partes.push(`card(s) criado(s) para caixa(s) do HUB: ${r.cardsCriados.join(', ')}`);
-    const aguardando = carga.carga.situacao === 'MONTADA' ? ' Rota ainda não iniciada no HUB.' : '';
-    const ruasNovas = [...new Set(r.novos.filter((d) => !d.hub?.revisar_rua).map((d) => d.rua_operacional || d.sub_rua_manilha || d.endereco_rua || ''))].filter(Boolean);
-    const titulo =
-      origem === 'hub'
-        ? `${lista.some((d) => d.hub?.carga_id === carga.carga.id) ? 'Carga atualizada' : 'Nova carga'} do HUB para ${carga.ajudante.nome} — ${carga.carga.codigo}`
-        : `Carga ${carga.carga.codigo} (arquivo)`;
-    const revisar = r.revisar.length
-      ? ` ${r.revisar.length} rua(s) NÃO RECONHECIDA(S) — nenhum card foi criado; revise abaixo: ${r.revisar.map((x) => x.nome).join(', ')}.`
-      : '';
+    const ruasNovas = [...new Set(r.novos.filter((d) => !d.hub?.revisar_rua).map((d) => d.rua_operacional || d.sub_rua_manilha || d.endereco_rua || ''))].filter(Boolean).map((n) => n.replace(/^Rua /, ''));
+    const conta = (n: number, um: string, varios: string) => (n ? [`${n} ${n === 1 ? um : varios}`] : []);
+    const partes = [
+      ...(r.novos.length ? [`${conta(r.novos.length, 'pacote novo', 'pacotes novos')[0]}${ruasNovas.length ? ` em ${ruasNovas.slice(0, 3).join(', ')}${ruasNovas.length > 3 ? ` e mais ${ruasNovas.length - 3}` : ''}` : ''}`] : []),
+      ...conta(ret.remover.length, 'saiu da sua rota', 'saíram da sua rota'),
+      ...conta(r.destinoPendente, 'com o local para confirmar', 'com o local para confirmar'),
+      ...conta(r.revisar.length, 'rua que o Street não conhece, veja em cima da lista', 'ruas que o Street não conhece, veja em cima da lista'),
+    ];
     setAvisoHub({
       tipo: r.revisar.length ? 'erro' : 'ok',
-      texto: `${titulo}: ${partes.join(', ')}${ruasNovas.length ? ` · cards: ${ruasNovas.join(', ')}` : ''}.${aguardando}${revisar}`,
+      texto: `${partes.join('; ') || 'Rota atualizada'}.${carga.carga.situacao === 'MONTADA' ? ' A rota ainda não foi iniciada no HUB.' : ''}`,
     });
     if (origem === 'hub') {
       transporte?.confirmarRecebimento(carga.carga.id, carga.ajudante.id, carga.pacotes.length).catch(() => undefined);
@@ -421,7 +418,7 @@ function Conteudo() {
         return;
       }
       if (!automatico) {
-        setAvisoHub({ tipo: 'erro', texto: e instanceof ErroTransporte ? `${e.message}. Use o arquivo da carga.` : (e as Error).message });
+        setAvisoHub({ tipo: 'erro', texto: e instanceof ErroTransporte ? `${e.message}. Pode seguir: o que você fizer fica guardado no celular.` : (e as Error).message });
       }
     } finally {
       buscandoCarga.current = false;
@@ -682,68 +679,13 @@ function Conteudo() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedStreets, cardsRegiao, apelidosRua]);
 
-  // Handlers de Ruas
-  const handleAddStreet = (newStreet: string) => {
-    const clean = newStreet.trim();
-    if (!clean) return;
-    setSavedStreets((prev) => (prev.some((s) => chaveTexto(s) === chaveTexto(clean)) ? prev : [...prev, clean]));
-    setActiveStreet(clean);
-  };
-
-  const handleDeleteStreet = (streetToDelete: string) => {
-    const remaining = savedStreets.filter((s) => chaveTexto(s) !== chaveTexto(streetToDelete));
-    setSavedStreets(remaining);
-    if (chaveTexto(activeStreet) === chaveTexto(streetToDelete) && remaining.length > 0) {
-      setActiveStreet(remaining[0]);
-    }
-  };
-
-  const handleRenameStreet = (oldName: string, newName: string) => {
-    const cleanNew = newName.trim();
-    if (!cleanNew) return;
-    setSavedStreets((prev) => normalizeStreetList(prev.map((s) => (chaveTexto(s) === chaveTexto(oldName) ? cleanNew : s))));
-    if (chaveTexto(activeStreet) === chaveTexto(oldName)) setActiveStreet(cleanNew);
-    // Atualiza pacotes que tinham a rua antiga (o vínculo de destino é refeito pela chave nova ao editar/cadastrar)
-    setDeliveries((prev) =>
-      prev.map((d) =>
-        chaveTexto(d.endereco_rua) === chaveTexto(oldName)
-          ? {
-              ...d,
-              endereco_rua: cleanNew,
-              endereco_completo: `${cleanNew}, ${d.numero_casa || 'S/N'}${d.complemento ? ` (${d.complemento})` : ''}`,
-              destino_id: undefined,
-            }
-          : d
-      )
-    );
-  };
-
   // Handlers de Entregas
-  const handleAddDelivery = (newDelivery: DeliveryData) => setDeliveries((prev) => [newDelivery, ...prev]);
-
-  const handleAddBatchDeliveries = (newDeliveries: DeliveryData[]) => {
-    if (newDeliveries.length === 0) return;
-    setDeliveries((prev) => [...newDeliveries, ...prev]);
-  };
+  const handleAddBatchDeliveries = (novos: DeliveryData[]) => setDeliveries((prev) => [...novos, ...prev]);
 
   const handleUpdateDelivery = (updated: DeliveryData) =>
     setDeliveries((prev) => prev.map((d) => (d.id_entrega === updated.id_entrega ? updated : d)));
 
   const handleDeleteDelivery = (id: string) => setDeliveries((prev) => prev.filter((d) => d.id_entrega !== id));
-
-  const handleClearAllDeliveries = () => {
-    if (window.confirm('Deseja realmente limpar todos os pacotes e começar um novo dia de entregas?')) {
-      setDeliveries([]);
-      removerChave(LOCAL_STORAGE_KEY);
-    }
-  };
-
-  // Contagem da rua ativa — a MESMA função usada por todas as telas
-  const streetDeliveries = useMemo(() => pacotesDaRua(deliveries, activeStreet), [deliveries, activeStreet]);
-  const { entregues: deliveredCount, insucessos: insucessoCount, pendentes: pendingCount } = useMemo(
-    () => contarPacotes(streetDeliveries),
-    [streetDeliveries]
-  );
 
   // Moedas de Ouro do Dia: cada pacote entregue soma 2 moedas
   const coinsToday = useMemo(() => deliveries.filter(statusEntregue).length * 2, [deliveries]);
@@ -758,117 +700,123 @@ function Conteudo() {
     } catch (_e) {}
   };
 
+  // O que o HUB diz passa numa faixa e some (o erro demora mais, mas também sai da frente da lista).
+  useEffect(() => {
+    if (avisoHub) setRecado(avisoHub);
+  }, [avisoHub]);
+  useEffect(() => {
+    if (!recado) return;
+    const t = setTimeout(() => setRecado(null), recado.tipo === 'erro' ? 9000 : 4500);
+    return () => clearTimeout(t);
+  }, [recado]);
+
+  const hub: PropsDoHub = {
+    deliveries,
+    ajudante: ajudanteHub,
+    saida: saidaHub,
+    aviso: avisoHub,
+    perfis: perfisHub,
+    guardados: Object.values(guardadosHub).map((g) => g.ajudante),
+    urlHub,
+    cargaOferecida,
+    onEscolherPerfil: handleEscolherPerfil,
+    onEntrar: handleEntrar,
+    onCriarConta: handleCriarConta,
+    papel: sessaoConta && ajudanteHub?.id === sessaoConta.perfilId ? sessaoConta.papel : null,
+    onBuscarCarga: () => void buscarCargaHub(),
+    onAceitarCarga: () => cargaOferecida && ajudanteHub && aplicarCarga(cargaOferecida.doc, deliveries, 'hub'),
+    onCarregarArquivo: handleCarregarArquivo,
+    onEnviarAoHub: handleEnviarAoHub,
+    onEncerrarSessao: handleEncerrarSessao,
+    onRecarregarPerfis: carregarPerfis,
+    onMudarUrlHub: handleUrlHub,
+    repasse: repasseHub,
+    onDispensarRepasse: dispensarRepasse,
+    revisaoRuas,
+    cardsParaEncaixe,
+    onEncaixarRua: handleEncaixarRua,
+    onCriarCardRua: handleCriarCardRua,
+    onCriarCardRegiao: handleCriarCardRegiao,
+    moedas: coinsToday,
+  };
+
   return (
     <div className="dark min-h-screen font-sans flex flex-col antialiased bg-slate-950 text-slate-100 selection:bg-lime-500 selection:text-slate-950">
       <AvisoArmazenamento />
 
-      <Header
-        activeStreet={activeStreet}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        onOpenStreetPicker={() => setIsRegionModalOpen(true)}
-        onOpenDailyStreetPicker={() => setIsDailyStreetPickerOpen(true)}
-        onOpenAddStreet={() => setIsRegionModalOpen(true)}
-        pendingCount={pendingCount}
-        totalCount={streetDeliveries.length}
-        deliveredCount={deliveredCount}
-        insucessoCount={insucessoCount}
-        totalAllDeliveries={deliveries.length}
-        coinsToday={coinsToday}
-      />
+      {activeTab === 'ruas' && <Topo pacotes={deliveries} rua={activeStreet} ruas={savedStreets} onRua={setActiveStreet} onTrocarRuas={() => setIsDailyStreetPickerOpen(true)} />}
 
-      <main className="flex-1 max-w-xl mx-auto w-full px-3 sm:px-4 py-2">
-        <PainelHub
-          deliveries={deliveries}
-          ajudante={ajudanteHub}
-          saida={saidaHub}
-          aviso={avisoHub}
-          perfis={perfisHub}
-          guardados={Object.values(guardadosHub).map((g) => g.ajudante)}
-          urlHub={urlHub}
-          cargaOferecida={cargaOferecida}
-          onEscolherPerfil={handleEscolherPerfil}
-          onEntrar={handleEntrar}
-          onCriarConta={handleCriarConta}
-          papel={sessaoConta && ajudanteHub?.id === sessaoConta.perfilId ? sessaoConta.papel : null}
-          onBuscarCarga={() => buscarCargaHub()}
-          onAceitarCarga={() => cargaOferecida && ajudanteHub && aplicarCarga(cargaOferecida.doc, deliveries, 'hub')}
-          onCarregarArquivo={handleCarregarArquivo}
-          onEnviarAoHub={handleEnviarAoHub}
-          onEncerrarSessao={handleEncerrarSessao}
-          onRecarregarPerfis={carregarPerfis}
-          onMudarUrlHub={handleUrlHub}
-          repasse={repasseHub}
-          onDispensarRepasse={dispensarRepasse}
-          revisaoRuas={revisaoRuas}
-          cardsParaEncaixe={cardsParaEncaixe}
-          onEncaixarRua={handleEncaixarRua}
-          onCriarCardRua={handleCriarCardRua}
-          onCriarCardRegiao={handleCriarCardRegiao}
-        />
+      <main className={`flex-1 max-w-xl mx-auto w-full px-3 sm:px-4 ${activeTab === 'ruas' ? 'pt-3' : 'pt-4 pb-28'}`}>
+        {!ajudanteHub && activeTab === 'ruas' && (deliveries.length === 0 ? <EntrarNoHub {...hub} /> : <button type="button" className="rt-aviso rt-largo" onClick={() => setVoceAberto(true)}><b>Você não entrou no HUB</b><span>Entrar</span></button>)}
+        <AvisosDoHub {...hub} />
         {activeTab === 'ruas' && (
-          <StreetPackageManager
-            deliveries={deliveries}
-            activeStreet={activeStreet}
-            savedStreets={savedStreets}
-            onSelectStreet={setActiveStreet}
-            onAddStreet={handleAddStreet}
-            onDeleteStreet={handleDeleteStreet}
-            onRenameStreet={handleRenameStreet}
-            onAddDelivery={handleAddDelivery}
-            onAddBatchDeliveries={handleAddBatchDeliveries}
-            onUpdateDelivery={handleUpdateDelivery}
-            onDeleteDelivery={handleDeleteDelivery}
-            onClearAllDeliveries={handleClearAllDeliveries}
-            isRegionModalOpen={isRegionModalOpen}
-            onOpenRegionModal={() => setIsRegionModalOpen(true)}
-            onCloseRegionModal={() => setIsRegionModalOpen(false)}
-            onOpenDailyStreetPicker={() => setIsDailyStreetPickerOpen(true)}
-            onOpenCloseDayModal={() => setIsCloseDayModalOpen(true)}
+          <Rota
+            pacotes={deliveries}
+            rua={activeStreet}
+            ruas={savedStreets}
+            onRua={setActiveStreet}
+            onAdicionar={handleAddBatchDeliveries}
+            onMudar={handleUpdateDelivery}
+            onExcluir={handleDeleteDelivery}
+            onAvisar={(texto) => setRecado({ tipo: 'ok', texto })}
+            onFecharDia={() => setIsCloseDayModalOpen(true)}
+            guardando={guardando}
+            onGuardando={setGuardando}
           />
         )}
 
         {activeTab === 'resumo' && (
-          <GeneralSummaryTab
-            deliveries={deliveries}
-            savedStreets={savedStreets}
-            onSelectStreet={(street) => {
-              setActiveStreet(street);
+          <Resumo
+            pacotes={deliveries}
+            ruas={savedStreets}
+            onRua={(rua) => {
+              setActiveStreet(rua);
               setActiveTab('ruas');
+              window.scrollTo(0, 0);
             }}
-            onClearAllDeliveries={handleClearAllDeliveries}
-            onUpdateDelivery={handleUpdateDelivery}
-            onSetDeliveries={setDeliveries}
+            onMudar={handleUpdateDelivery}
+            onFecharDia={() => setIsCloseDayModalOpen(true)}
+            onAvisar={(texto) => setRecado({ tipo: 'ok', texto })}
           />
         )}
-
-        {activeTab === 'associacao' && <AssociationTab />}
+        {activeTab === 'associacao' && <Associacao onAvisar={(texto) => setRecado({ tipo: 'ok', texto })} />}
       </main>
 
+      <Barra aba={activeTab} onAba={(a) => { setActiveTab(a); window.scrollTo(0, 0); }} onGuardar={() => { setActiveTab('ruas'); setGuardando(true); }} onPerfil={() => setVoceAberto(true)} atencao={!ajudanteHub || saidaHub.some((e) => !e.exportado_em)} />
+      {voceAberto && <PainelHub {...hub} onFechar={() => setVoceAberto(false)} />}
+      {recado && (
+        <div className={`rt-toast ${recado.tipo === 'erro' ? 'erro' : ''}`} role="status">
+          <span>{recado.texto}</span>
+          <button type="button" onClick={() => setRecado(null)}>Fechar</button>
+        </div>
+      )}
       <AvisoDasFotos entregas={deliveries} />
-      <CashCelebrationBurst />
+      <Carimbo />
 
-      <CloseDayModal
-        isOpen={isCloseDayModalOpen}
-        deliveries={deliveries}
-        onClose={() => setIsCloseDayModalOpen(false)}
-        onConfirmCloseDay={(params) => {
-          setDeliveries(params.nextDayDeliveries);
-          setIsCloseDayModalOpen(false);
-          setIsDailyStreetPickerOpen(false);
-          setActiveTab('resumo');
-        }}
-      />
-
-      <DailyStreetPickerModal
-        isOpen={isDailyStreetPickerOpen}
-        savedStreets={savedStreets}
-        deliveries={deliveries}
-        cardsDeCaixa={cardsDeCaixa(deliveries)}
-        onClose={() => setIsDailyStreetPickerOpen(false)}
-        onConfirmStreets={handleConfirmDailyStreets}
-        onOpenAssociacaoTab={() => setActiveTab('associacao')}
-      />
+      {isCloseDayModalOpen && (
+        <FecharDia
+          pacotes={deliveries}
+          onFechar={() => setIsCloseDayModalOpen(false)}
+          onFechado={(r) => {
+            setDeliveries(r.amanha);
+            setIsCloseDayModalOpen(false);
+            setActiveTab('resumo');
+            setRecado({ tipo: 'ok', texto: `Dia fechado: ${r.entregues} no histórico${r.sobraram ? `, ${r.sobraram} para amanhã` : ''}.` });
+          }}
+        />
+      )}
+      {isDailyStreetPickerOpen && (
+        <RuasDoDia
+          ruas={savedStreets}
+          pacotes={deliveries}
+          deCaixa={cardsDeCaixa(deliveries)}
+          onFechar={() => setIsDailyStreetPickerOpen(false)}
+          onPronto={(ruas) => {
+            handleConfirmDailyStreets(ruas);
+            setIsDailyStreetPickerOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }
