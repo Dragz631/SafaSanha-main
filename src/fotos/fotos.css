@@ -65,6 +65,7 @@
 /* --- aviso que anda junto --- */
 .aviso-fotos { position: fixed; z-index: 40; left: 50%; bottom: max(0.9rem, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; background: var(--aco); color: var(--creme); font-weight: 700; font-size: 0.95rem; white-space: nowrap; box-shadow: 0 8px 24px rgb(0 0 0 / 0.55); animation: cam-sobe 0.35s var(--sai); }
 .aviso-fotos > * { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.75rem 1rem; } .aviso-fotos button { background: var(--sinal); color: var(--tinta); }
+.aviso-fotos .presa { display: grid; white-space: normal; max-width: 17rem; } .aviso-fotos small { font-weight: 500; font-size: 0.8rem; color: var(--areia); }
 .sem-foto { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; background: rgb(5 8 6 / 0.75); color: var(--creme); }
 .sem-foto > div { background: var(--noite); border-radius: 20px 20px 0 0; padding: 1rem 1rem max(1.25rem, env(safe-area-inset-bottom)); max-height: 82dvh; overflow: auto; animation: cam-sobe 0.32s var(--sai); max-width: 36rem; width: 100%; margin: 0 auto; }
 .sem-foto header { display: flex; justify-content: space-between; align-items: center; } .sem-foto h2 { font-size: 1.35rem; font-weight: 800; } .sem-foto header button { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; } .sem-foto p { color: var(--areia); margin-bottom: 0.75rem; }

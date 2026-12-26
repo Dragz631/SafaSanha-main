@@ -7,6 +7,7 @@
  */
 import type { AjudanteHub, DocumentoCarga, DocumentoEventos } from '../domain/cargaHub';
 import { corpoNovaConta, type DadosNovaConta, type PapelConta } from '../domain/conta';
+import { bytesDaFoto } from '../fotos/bytes';
 import type { RespostaDaFoto, TipoFoto } from '../fotos/tipos';
 import { lerJSON, gravarJSON } from './persistencia';
 
@@ -41,6 +42,8 @@ export interface TransporteHub {
   confirmarRecebimento(cargaId: string, ajudanteId: string, quantidade: number): Promise<void>;
   /** Foto da entrega: vai a imagem em si (sem base64), com os pacotes e os papéis dela no endereço. */
   enviarFoto(f: { ajudanteId: string; pacotes: string[]; tipos: TipoFoto[]; arquivo: Blob; tiradaEm: string }): Promise<RespostaDaFoto>;
+  /** Conta ao HUB por que as fotos não estão indo, para o defeito não ficar escondido no celular. */
+  avisarFotoPresa(ajudanteId: string, motivo: string, quantas: number): Promise<void>;
   enviarEventos(doc: DocumentoEventos): Promise<{ aceitos: number; repetidos: number; recusados: { codigo: string; motivo: string }[] }>;
   /** O HUB já conhece este código? */
   consultarEtiqueta(e: CodigoDaEtiqueta): Promise<{ conhecido: boolean; dados: { destinatario: string; rua: string; numero: string; complemento: string } | null; impedimento: string | null }>;
@@ -99,13 +102,15 @@ export function transporteHttp(baseUrl: string, cred: CredenciaisConta = { token
     const token = cred.token();
     try {
       const headers: Record<string, string> = {};
-      const imagem = typeof Blob !== 'undefined' && corpo instanceof Blob;
-      if (corpo !== undefined) headers['Content-Type'] = imagem ? corpo.type || 'image/jpeg' : 'application/json';
+      const imagem = corpo instanceof ArrayBuffer;
+      if (corpo !== undefined) headers['Content-Type'] = imagem ? 'image/jpeg' : 'application/json';
       if (token) headers.Authorization = `Bearer ${token}`;
       res = await fetch(`${baseUrl}/api/street${caminho}`, {
         method: corpo === undefined ? 'GET' : 'POST',
         headers: Object.keys(headers).length ? headers : undefined,
         body: corpo === undefined ? undefined : imagem ? corpo : JSON.stringify(corpo),
+        // Pedido que nunca responde prenderia a fila inteira: desiste e tenta na próxima volta.
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(imagem ? 60_000 : 30_000) : undefined,
       });
     } catch {
       throw new ErroTransporte('Sem contato com o HUB agora');
@@ -137,10 +142,12 @@ export function transporteHttp(baseUrl: string, cred: CredenciaisConta = { token
     confirmarRecebimento: async (cargaId, ajudanteId, quantidade) => {
       await chamar(`/cargas/${encodeURIComponent(cargaId)}/recebida`, { ajudanteId, quantidade });
     },
-    enviarFoto: (f) => {
+    enviarFoto: async (f) => {
+      const bytes = await bytesDaFoto(f.arquivo);
       const q = new URLSearchParams({ ajudante: f.ajudanteId, pacotes: f.pacotes.join(','), tipos: f.tipos.join(','), tirada_em: f.tiradaEm });
-      return chamar(`/fotos?${q}`, f.arquivo);
+      return chamar(`/fotos?${q}`, bytes);
     },
+    avisarFotoPresa: async (ajudanteId, motivo, quantas) => void (await chamar('/fotos/presa', { ajudanteId, motivo: `${motivo} · ${navigator.userAgent}`.slice(0, 400), quantas })),
     enviarEventos: (doc) => chamar('/eventos', doc),
     consultarEtiqueta: (e) => chamar('/etiquetas/consulta', e),
     registrarEtiqueta: (e) => chamar('/etiquetas', e),

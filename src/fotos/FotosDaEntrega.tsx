@@ -93,13 +93,15 @@ export function AvisoDasFotos({ entregas }: { entregas: DeliveryData[] }) {
   const hoje = new Date().toDateString();
   const esquecidas = entregas.filter((d) => idNoHub(d) && entregue(d) && new Date(d.data_hora_entrega || d.data_hora || 0).toDateString() === hoje && !provaDoPacote(fotos, idNoHub(d)!).completa);
   const naFila = fotos.filter((f) => f.estado === 'na_fila').length;
+  // Depois de falhar, dizer "indo" seria mentira: mostra o motivo.
+  const presa = enviando ? undefined : fotos.find((f) => f.estado === 'na_fila' && f.tentativas > 1 && f.aviso);
   if (naFila === 0 && esquecidas.length === 0) return null;
   return (
     <>
       <div className="aviso-fotos" role="status">
         {naFila > 0 && (
           <span className={enviando && ligado ? 'indo' : 'espera'}>
-            <Aviao />{ligado ? `${naFila} ${naFila === 1 ? 'foto indo' : 'fotos indo'}` : `${naFila} ${naFila === 1 ? 'foto guardada' : 'fotos guardadas'}, sem internet`}
+            <Aviao />{ligado && presa ? <span className="presa">{naFila === 1 ? '1 foto parada' : `${naFila} fotos paradas`}<small>{presa.aviso}. Tento de novo sozinho.</small></span> : ligado ? `${naFila} ${naFila === 1 ? 'foto indo' : 'fotos indo'}` : `${naFila} ${naFila === 1 ? 'foto guardada' : 'fotos guardadas'}, sem internet`}
           </span>
         )}
         {esquecidas.length > 0 && (

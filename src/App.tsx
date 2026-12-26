@@ -54,6 +54,7 @@ import {
   gravarSessaoConta,
 } from './utils/hubStorage';
 import { filaDeFotos, useFotos } from './fotos/fila';
+import { vigiarVersao } from './utils/versaoNova';
 import { AvisoDasFotos } from './fotos/FotosDaEntrega';
 import { ErroTransporte, gravarUrlHub, lerUrlHub, transporteHttp } from './utils/transporteHub';
 import { type DadosNovaConta, type SessaoConta, classificarErroConta } from './domain/conta';
@@ -513,6 +514,7 @@ function Conteudo() {
   const saidaRef = useRef(saidaHub);
   saidaRef.current = saidaHub;
   const voltaram = useRef(new Set<string>());
+  const motivoContado = useRef<string | null>(null);
   const enviarFotosRef = useRef<(jaEHora?: boolean) => Promise<void>>(async () => undefined);
   enviarFotosRef.current = async (jaEHora = false) => {
     if (!transporte || !ajudanteHub || navigator.onLine === false) return;
@@ -522,6 +524,12 @@ function Conteudo() {
       r.esperando.forEach((id) => semEntrega.add(id));
       return r;
     }, ajudanteHub.id, { jaEHora });
+    const presas = filaDeFotos.ver().fotos.filter((f) => f.aviso && (f.estado === 'recusada' || (f.estado === 'na_fila' && f.tentativas > 1)));
+    const motivo = presas[0]?.aviso;
+    if (motivo && motivo !== motivoContado.current) {
+      motivoContado.current = motivo;
+      transporte.avisarFotoPresa(ajudanteHub.id, motivo, presas.length).catch(() => (motivoContado.current = null));
+    }
     const voltar = devolverAFila(saidaRef.current, [...semEntrega], voltaram.current);
     if (voltar === saidaRef.current) return;
     const ids = new Set(voltar.filter((e) => !e.exportado_em).map((e) => e.id_evento));
@@ -571,6 +579,7 @@ function Conteudo() {
   useEffect(() => {
     if (fotosNaFila > 0) void enviarFotosRef.current(pendentesDeEnvio === 0);
   }, [fotosNaFila, pendentesDeEnvio, ajudanteHub, transporte]);
+  useEffect(vigiarVersao, []);
   useEffect(() => {
     const voltou = () => void enviarFotosRef.current(true);
     window.addEventListener('online', voltou);

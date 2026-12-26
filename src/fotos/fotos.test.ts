@@ -128,3 +128,19 @@ describe('nitidez', () => {
     expect(nitidez(new Uint8ClampedArray(L * A).fill(128), L, A)).toBe(0);
   });
 });
+
+describe('foto que o celular não consegue mais abrir', () => {
+  it('para de insistir, pede outra e não segura as que estão boas', async () => {
+    const { fila, base } = cenario();
+    await fila.guardar({ ...base, pacotes: ['p1'], tipos: ['pacote'], concluida: true });
+    await fila.guardar({ ...base, pacotes: ['p2'], tipos: ['pacote'], concluida: true });
+    const { bytesDaFoto } = await import('./bytes');
+    const estragada = { arrayBuffer: async () => { throw new Error('WebKitBlobResource error 1'); } } as unknown as Blob;
+    let n = 0;
+    await fila.enviar(async (f) => { await bytesDaFoto(n++ === 0 ? estragada : f.arquivo); return aceitaTudo(f); }, 'raul');
+    const [a, b] = fila.ver().fotos;
+    expect(a).toMatchObject({ estado: 'recusada' });
+    expect(a.aviso).toContain('Tire de novo');
+    expect(b.estado).toBe('enviada');
+  });
+});

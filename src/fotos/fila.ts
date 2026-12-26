@@ -3,6 +3,7 @@
  * fechar a aba, ficar sem internet ou acabar a bateria não perde nada. Mora no IndexedDB (o localStorage não aguenta foto).
  */
 import { useSyncExternalStore } from 'react';
+import { bytesDaFoto } from './bytes';
 import { type FotoGuardada, type RespostaDaFoto, type TipoFoto, depoisDaFalha, depoisDaResposta, idSoDoCelular } from './tipos';
 
 export interface Gaveta {
@@ -10,6 +11,8 @@ export interface Gaveta {
   guardar(f: FotoGuardada): Promise<void>;
   apagar(id: string): Promise<void>;
 }
+
+type NaGaveta = FotoGuardada & { bytes?: ArrayBuffer; mime?: string };
 
 /** Quanto tempo o registro de uma foto enviada fica (sem o arquivo), para o pacote mostrar "foto enviada". */
 const GUARDAR_REGISTRO_MS = 4 * 24 * 3600_000;
@@ -39,8 +42,13 @@ export function gavetaDoCelular(nome = 'logiscan-fotos'): Gaveta {
     });
   };
   return {
-    todas: () => fazer('readonly', (s) => s.getAll() as IDBRequest<FotoGuardada[]>),
-    guardar: async (f) => void (await fazer('readwrite', (s) => s.put(f))),
+    todas: async () => (await fazer('readonly', (s) => s.getAll() as IDBRequest<NaGaveta[]>)).map(({ bytes, mime, ...f }) => (bytes ? { ...f, arquivo: new Blob([bytes], { type: mime }) } : f)),
+    guardar: async (f) => {
+      // Bytes, e não Blob: no iPhone o Blob relido depois de reabrir o app não sobe (ver bytes.ts).
+      const bytes = f.arquivo ? await bytesDaFoto(f.arquivo).catch(() => null) : null;
+      const linha: NaGaveta = bytes ? { ...f, arquivo: null, bytes, mime: f.arquivo!.type || 'image/jpeg' } : f;
+      await fazer('readwrite', (s) => s.put(linha));
+    },
     apagar: async (id) => void (await fazer('readwrite', (s) => s.delete(id))),
   };
 }

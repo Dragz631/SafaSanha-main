@@ -50,7 +50,7 @@ export function depoisDaFalha(f: FotoGuardada, e: { status: number; mensagem: st
   // 400 = a foto não serve e nunca vai servir. O resto (rede, 401, 409, 5xx) passa.
   if (e.status === 400) return { ...f, estado: 'recusada', aviso: e.mensagem };
   const tentativas = f.tentativas + 1;
-  return { ...f, tentativas, proximaEm: agora + esperaDaTentativa(tentativas), aviso: e.status === 0 ? 'Sem internet: a foto está guardada aqui' : e.mensagem };
+  return { ...f, tentativas, proximaEm: agora + esperaDaTentativa(tentativas), aviso: e.status === 0 ? 'Sem contato com o HUB: a foto está guardada aqui' : e.mensagem };
 }
 
 export interface ProvaNoCelular {
