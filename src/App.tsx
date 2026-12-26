@@ -24,6 +24,7 @@ import {
   detectarEventos,
   encerrarSessao,
   iniciarSessao,
+  devolverAFila,
   marcarExportados,
   montarDocumentoEventos,
   nasceuDaEtiqueta,
@@ -481,6 +482,7 @@ function Conteudo() {
    * Só marca como enviado o que o HUB aceitou ou já tinha; recusado continua na fila e aparece no botão manual.
    */
   const enviandoAuto = useRef(false);
+  const recusasAvisadas = useRef(new Set<string>());
   const enviarAutomaticoRef = useRef<() => Promise<void>>(async () => undefined);
   enviarAutomaticoRef.current = async () => {
     if (!transporte || !ajudanteHub || enviandoAuto.current) return;
@@ -492,6 +494,10 @@ function Conteudo() {
       const doc = montarDocumentoEventos(pendentes, ajudanteHub, agora);
       const r = await transporte.enviarEventos(doc);
       const recusados = new Set(r.recusados.map((x) => x.codigo));
+      // Recusa não pode ser muda: a entrega e a foto ficam aqui, e a pessoa precisa saber por quê (uma vez por motivo).
+      const nova = r.recusados.find((x) => !recusasAvisadas.current.has(`${x.codigo}|${x.motivo}`));
+      r.recusados.forEach((x) => recusasAvisadas.current.add(`${x.codigo}|${x.motivo}`));
+      if (nova) setAvisoHub({ tipo: 'erro', texto: `O HUB não aceitou a entrega ${nova.codigo}: ${nova.motivo}. Ela e a foto continuam guardadas aqui.` });
       const ids = new Set(pendentes.filter((e) => !recusados.has(e.codigo)).map((e) => e.id_evento));
       setSaidaHub((s) => marcarExportados(s, agora, ids));
     } catch (e) {
@@ -504,10 +510,23 @@ function Conteudo() {
   /** As fotos vão por conta própria, no mesmo ritmo da entrega. Sem internet, esperam no celular. */
   const { fotos } = useFotos();
   const fotosNaFila = fotos.filter((f) => f.estado === 'na_fila').length;
+  const saidaRef = useRef(saidaHub);
+  saidaRef.current = saidaHub;
+  const voltaram = useRef(new Set<string>());
   const enviarFotosRef = useRef<(jaEHora?: boolean) => Promise<void>>(async () => undefined);
   enviarFotosRef.current = async (jaEHora = false) => {
     if (!transporte || !ajudanteHub || navigator.onLine === false) return;
-    await filaDeFotos.enviar((f) => transporte.enviarFoto(f), ajudanteHub.id, { jaEHora });
+    const semEntrega = new Set<string>();
+    await filaDeFotos.enviar(async (f) => {
+      const r = await transporte.enviarFoto(f);
+      r.esperando.forEach((id) => semEntrega.add(id));
+      return r;
+    }, ajudanteHub.id, { jaEHora });
+    const voltar = devolverAFila(saidaRef.current, [...semEntrega], voltaram.current);
+    if (voltar === saidaRef.current) return;
+    const ids = new Set(voltar.filter((e) => !e.exportado_em).map((e) => e.id_evento));
+    saidaRef.current.forEach((e) => e.exportado_em && ids.has(e.id_evento) && voltaram.current.add(e.id_evento));
+    setSaidaHub((s) => s.map((e) => (e.exportado_em && ids.has(e.id_evento) ? { ...e, exportado_em: null } : e)));
   };
   /**
    * Pacotes que nasceram da foto da etiqueta: o HUB fica sabendo por trás, e a entrega nunca espera por isso.
@@ -657,7 +676,9 @@ function Conteudo() {
     if (modo === 'hub' && transporte) {
       try {
         const r = await transporte.enviarEventos(doc);
-        setSaidaHub((s) => marcarExportados(s, agora, new Set(doc.eventos.map((e) => e.id_evento))));
+        // Recusado continua na fila: marcar como enviado fazia a entrega (e a foto dela) sumir do caminho para sempre.
+        const recusados = new Set(r.recusados.map((x) => x.codigo));
+        setSaidaHub((s) => marcarExportados(s, agora, new Set(doc.eventos.filter((e) => !recusados.has(e.codigo)).map((e) => e.id_evento))));
         setAvisoHub({
           tipo: r.recusados.length ? 'erro' : 'ok',
           texto:
@@ -666,7 +687,8 @@ function Conteudo() {
         });
         return;
       } catch (e) {
-        setAvisoHub({ tipo: 'erro', texto: `${(e as Error).message}. Gerando arquivo para levar ao HUB.` });
+        setAvisoHub({ tipo: 'erro', texto: `${(e as Error).message}. Ficou guardado no celular e vai sozinho.` });
+        return; // só o arquivo que a pessoa pediu tira da fila
       }
     }
     const nome = baixarArquivoEventos(doc, agora);

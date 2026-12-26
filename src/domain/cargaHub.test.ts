@@ -6,6 +6,7 @@ import {
   detectarEventos,
   encerrarSessao,
   iniciarSessao,
+  devolverAFila,
   marcarExportados,
   montarDocumentoEventos,
   podeCarregar,
@@ -166,6 +167,16 @@ describe('detectarEventos → fila → documento para o HUB', () => {
     expect(doc).toMatchObject({ schema: 'logiscan.street-eventos/v0', ajudante: { id: 'aj-hugo' } });
     expect(doc.eventos[0]).not.toHaveProperty('exportado_em');
     expect(marcarExportados(saida, AGORA)[0].exportado_em).toBe(AGORA);
+  });
+
+  it('o HUB diz que a foto espera a entrega: o registro dado como enviado volta para a fila, uma vez só', () => {
+    const { novos } = receberCarga(memoriaVazia(), carga(), [], AGORA);
+    const ev = detectarEventos(novos, novos.map((d) => entregar(d, AGORA)));
+    const saida = marcarExportados(acumularSaida([], ev), AGORA);
+    const voltou = devolverAFila(saida, [ev[0].hub_pacote_id], new Set());
+    expect(voltou.filter((e) => !e.exportado_em).map((e) => e.id_evento)).toEqual([ev[0].id_evento]);
+    expect(devolverAFila(saida, [ev[0].hub_pacote_id], new Set([ev[0].id_evento]))).toBe(saida); // já tentou: não fica indo e vindo
+    expect(devolverAFila(saida, [], new Set())).toBe(saida);
   });
 });
 

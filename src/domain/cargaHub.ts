@@ -617,3 +617,12 @@ export function montarDocumentoEventos(saida: ItemSaida[], ajudante: AjudanteHub
 export function marcarExportados(saida: ItemSaida[], agora: string, ids?: Set<string>): ItemSaida[] {
   return saida.map((e) => (e.exportado_em || (ids && !ids.has(e.id_evento)) ? e : { ...e, exportado_em: agora }));
 }
+
+/**
+ * O HUB disse que a foto ainda espera a entrega destes pacotes: então a entrega não chegou lá, mesmo que aqui conste enviada.
+ * Volta para a fila. `jaVoltou` garante uma volta por registro, para nunca ficar indo e vindo.
+ */
+export function devolverAFila(saida: ItemSaida[], pacotes: string[], jaVoltou: Set<string>): ItemSaida[] {
+  const volta = (e: ItemSaida) => !!e.exportado_em && pacotes.includes(e.hub_pacote_id) && !jaVoltou.has(e.id_evento);
+  return saida.some(volta) ? saida.map((e) => (volta(e) ? { ...e, exportado_em: null } : e)) : saida;
+}
