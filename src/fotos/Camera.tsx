@@ -103,6 +103,7 @@ export function Camera({ alvos, ajudanteId, concluida, onFechar }: { alvos: Alvo
       <header>
         <button type="button" className="cam-fechar" onClick={onFechar} aria-label="Fechar a câmera"><X /></button>
         <p>{alvos.length > 1 ? `${alvos.length} pacotes` : alvos[0]?.nome}<span>{alvos[0]?.endereco}</span></p>
+        {passo && !duvida && <DaGaleria ocupada={ocupada} onFoto={(f) => void receber(() => prepararArquivo(f))} />}
         {luz !== null && <button type="button" className={luz ? 'ligada' : ''} onClick={acender} aria-pressed={luz} aria-label="Lanterna"><Raio /></button>}
       </header>
 
@@ -154,6 +155,17 @@ export function Camera({ alvos, ajudanteId, concluida, onFechar }: { alvos: Alvo
       </footer>
     </div>,
     document.body,
+  );
+}
+
+/** Escolher uma foto que já está no celular. Sem `capture`, o aparelho abre a galeria em vez da câmera. */
+export function DaGaleria({ ocupada, onFoto }: { ocupada: boolean; onFoto: (f: File) => void }) {
+  return (
+    <label className="cam-galeria" aria-busy={ocupada}>
+      <Desenho d="M4 5h16v14H4zM4 16l4.500-4.500 3.500 3.500 3-3 5 5M15.500 9h.01" />
+      {ocupada ? 'Abrindo…' : 'Galeria'}
+      <input type="file" accept="image/*" disabled={ocupada} aria-label="Escolher foto da galeria" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFoto(f); }} />
+    </label>
   );
 }
 

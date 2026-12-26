@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MANILHA_SUB_STREETS } from '../data/cajuStreets';
+import { DAILY_STREET_CARDS, MANILHA_SUB_STREETS } from '../data/cajuStreets';
 import { cadastrarPacote, montarPacote } from '../domain/cadastro';
 import { textoComplemento } from '../domain/endereco';
 import { idLogradouro } from '../domain/logradouro';
@@ -14,7 +14,7 @@ import { ehAreaManilha } from '../domain/ruas';
 import { chaveTexto } from '../domain/texto';
 import { NOME_DA_TRANSPORTADORA, type Transportadora, escolherCodigo, interpretarEtiqueta } from '../etiqueta/interpretar';
 import { leitor } from '../etiqueta/leitor';
-import { Desenho, X } from '../fotos/Camera';
+import { DaGaleria, Desenho, X } from '../fotos/Camera';
 import { filaDeFotos } from '../fotos/fila';
 import { prepararArquivo, prepararFoto } from '../fotos/imagem';
 import { useCamera } from '../fotos/useCamera';
@@ -38,6 +38,8 @@ interface Campos {
 const VAZIO: Campos = { rua: '', numero: '', complemento: '', nome: '' };
 /** Letra pequena precisa de mais pontos que a foto que viaja para o HUB. */
 const LADO_PARA_LER = 1600;
+/** A etiqueta pode ser de uma rua que a pessoa não marcou hoje: a leitura procura em todas as que o Street conhece. */
+const TODAS_AS_RUAS = [...DAILY_STREET_CARDS.filter((c) => c.type !== 'associacao' && !ehAreaManilha(c.streetName)).map((c) => c.streetName), ...MANILHA_SUB_STREETS.map((s) => s.name)];
 const CEPS = 'logiscan_cep_rua_v1';
 
 /** O nome lido já é de alguém conhecido, em um endereço só? Então o Street completa o que faltou. */
@@ -122,7 +124,7 @@ export function Etiqueta({ ruas, rua, pacotes, hub, onGuardar, onFechar }: { rua
           return mudar({ fonte: 'hub', lendo: false });
         }
       }
-      const lido = interpretarEtiqueta(await leitor().texto(grande.arquivo, giro), [...new Set([...escolhas, ...MANILHA_SUB_STREETS.map((s) => s.name)])]);
+      const lido = interpretarEtiqueta(await leitor().texto(grande.arquivo, giro), [...new Set([...escolhas, ...TODAS_AS_RUAS])]);
       if (minha !== vez.current) return;
       if (!lido.rua && lido.cep) lido.rua = lerJSON<Record<string, string>>(CEPS, {})[lido.cep] ?? '';
       const conhecido = quemE(memoria, escolhas, lido);
@@ -159,6 +161,7 @@ export function Etiqueta({ ruas, rua, pacotes, hub, onGuardar, onFechar }: { rua
       <header>
         <button type="button" className="cam-fechar" onClick={onFechar} aria-label="Fechar a câmera"><X /></button>
         <p>Etiquetas<span>{feitos.n ? `${plural(feitos.n, 'guardada')}. Última: ${feitos.ultimo}` : 'Qualquer transportadora'}</span></p>
+        {!l && <DaGaleria ocupada={ocupada} onFoto={(f) => void ler((lado) => prepararArquivo(f, lado))} />}
         {cam.luz !== null && <button type="button" className={cam.luz ? 'ligada' : ''} onClick={() => void cam.acender()} aria-pressed={cam.luz} aria-label="Lanterna"><Desenho d="M13 3L5 13.500h6L10.5 21 19 10h-6.200z" /></button>}
       </header>
       <div className="cam-quadro">

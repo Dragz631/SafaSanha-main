@@ -36,7 +36,9 @@ export async function prepararFoto(fonte: Fonte, lado = LADO_MAIOR): Promise<Fot
 
 /** Foto vinda da câmera do sistema ou da galeria, já na orientação certa. */
 export async function prepararArquivo(f: File, lado = LADO_MAIOR): Promise<FotoPronta> {
-  const b = await createImageBitmap(f, { imageOrientation: 'from-image' });
+  const b = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => {
+    throw new Error('o celular não abriu essa imagem, escolha outra');
+  });
   try {
     return await prepararFoto(b, lado);
   } finally {

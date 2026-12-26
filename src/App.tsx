@@ -57,7 +57,7 @@ import { AvisoDasFotos } from './fotos/FotosDaEntrega';
 import { ErroTransporte, gravarUrlHub, lerUrlHub, transporteHttp } from './utils/transporteHub';
 import { type DadosNovaConta, type SessaoConta, classificarErroConta } from './domain/conta';
 import type { RetornoLogin } from './components/LoginHub';
-import { cardsDeCaixa, contarPacotes, ehAreaManilha, pacotesDaRua, rotasDoDia, ruaRealDoPacote, ruasDosPacotes, statusEntregue } from './domain/ruas';
+import { cardsDeCaixa, contarPacotes, ehAreaManilha, pacotesDaRua, rotasDoDia, ruaRealDoPacote, statusEntregue } from './domain/ruas';
 import { dataLocal } from './domain/data';
 import { chaveTexto } from './domain/texto';
 import { gravarJSON, lerJSON, useFalhasDeGravacao } from './utils/persistencia';
@@ -688,7 +688,7 @@ function Conteudo() {
         if (clean && !/^rua\s+[a-k]$/i.test(clean)) map.set(chaveTexto(clean), clean);
       });
       let changed = false;
-      ruasDosPacotes(deliveries).forEach((st) => {
+      rotasDoDia(deliveries).forEach((st) => {
         if (!/^rua\s+[a-k]$/i.test(st) && !map.has(chaveTexto(st))) {
           map.set(chaveTexto(st), st);
           changed = true;
