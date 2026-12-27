@@ -8,8 +8,12 @@ import { MANILHA_SUB_STREETS, getManilhaSubStreet } from '../data/cajuStreets';
 import { type GrupoNumero, agruparRua, destinoIdDoPacote, filtrarGrupos } from '../domain/agrupamento';
 import { cadastrarPacote, confirmarDestino, corrigirPacote, montarPacote } from '../domain/cadastro';
 import { reabrirPacote } from '../domain/entrega';
-import { contarPacotes, ehAreaManilha, pacotesDaRua } from '../domain/ruas';
+import { idLogradouro } from '../domain/logradouro';
+import { planejar } from '../domain/mapaDaCaixa';
+import { contarPacotes, ehAreaManilha, pacotesDaRua, ruaNaCaixa } from '../domain/ruas';
 import { chaveTexto } from '../domain/texto';
+import type { MapaDoAjudante } from '../mapa/estado';
+import { TelaDoMapa, passeio } from '../mapa/TelaDoMapa';
 import { useMemoria } from '../state/MemoriaContext';
 import type { DeliveryData } from '../types';
 import { Corrigir } from './Corrigir';
@@ -34,15 +38,19 @@ interface Props {
   hub: HubDaEtiqueta | null;
   guardando: boolean;
   onGuardando: (v: boolean) => void;
+  /** Mapa das regiões que estão com ele. */
+  mapa: MapaDoAjudante;
 }
 
 interface Secao {
   chave: string;
   nome: string | null;
   grupos: GrupoNumero[];
+  /** Posição desta rua na ordem de passar. */
+  ordem?: number;
 }
 
-export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExcluir, onAvisar, onFecharDia, hub, guardando, onGuardando }: Props) {
+export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExcluir, onAvisar, onFecharDia, hub, guardando, onGuardando, mapa }: Props) {
   const { memoria, atualizar } = useMemoria();
   const manilha = ehAreaManilha(rua);
   const [subRua, setSubRua] = useState('Rua Leão XIII');
@@ -64,6 +72,26 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
   const daRua = useMemo(() => pacotesDaRua(pacotes, rua), [pacotes, rua]);
   const { total, entregues, insucessos, pendentes } = useMemo(() => contarPacotes(daRua), [daRua]);
 
+  // Caixa com várias ruas (Quinta): cada rua é uma seção, na ordem de andar. A conta usa as ruas do DIA, não só as que
+  // faltam: entregar não pode embaralhar o caminho no meio da rota.
+  const ruasDaCaixa = useMemo(() => [...new Map(daRua.map((d) => [idLogradouro(ruaNaCaixa(d)), ruaNaCaixa(d)])).entries()].filter(([k]) => k).map(([, n]) => n).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })), [daRua]);
+  const caixaId = daRua.find((d) => d.hub?.caixa)?.hub?.caixa?.id;
+  const caixaNoMapa = mapa.hub.caixas.find((c) => c.id === caixaId);
+  const assinatura = ruasDaCaixa.join('|');
+  const comeco = caixaId ? mapa.comeco[caixaId] : undefined;
+  const plano = useMemo(
+    () => (caixaNoMapa && mapa.montado && ruasDaCaixa.length > 1 ? planejar(ruasDaCaixa, mapa.montado, mapa.hub.apelidos, caixaNoMapa.area, comeco) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [assinatura, mapa.montado, mapa.hub.apelidos, caixaNoMapa?.id, comeco],
+  );
+  const [verMapa, setVerMapa] = useState<{ caixa: string; marcar: boolean } | null>(null);
+  const pedidas = mapa.hub.caixas.filter((c) => c.pedida && c.id !== caixaNoMapa?.id);
+  const deHoje = useMemo(() => ruasDaCaixa.map((nome) => {
+    const l = daRua.filter((d) => idLogradouro(ruaNaCaixa(d)) === idLogradouro(nome));
+    const c = contarPacotes(l);
+    return { nome, pacotes: c.total, faltam: c.pendentes, casas: [...new Set(l.filter((d) => d.status !== 'insucesso' && d.status !== 'entregue' && d.status !== 'concluido').map((d) => d.numero_casa || d.endereco_numero || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })) };
+  }), [ruasDaCaixa, daRua]);
+
   // O agrupamento é feito sobre TODOS os pacotes da rua; a busca só esconde, nunca muda em que destino cada um cai.
   const secoes = useMemo<Secao[]>(() => {
     const q = chaveTexto(busca);
@@ -73,9 +101,16 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
       const g = filtrarGrupos(agruparRua(l, memoria), visivel);
       return doMaior ? g.reverse() : g;
     };
+    if (!manilha && ruasDaCaixa.length > 1) {
+      const naOrdem = [...(plano?.ordem ?? []), ...ruasDaCaixa.filter((r) => !plano?.ordem.includes(r))];
+      return naOrdem.map((nome) => {
+        const n = plano?.ordem.indexOf(nome) ?? -1;
+        return { chave: idLogradouro(nome), nome, ordem: n < 0 ? undefined : n + 1, grupos: montar(daRua.filter((d) => idLogradouro(ruaNaCaixa(d)) === idLogradouro(nome))) };
+      }).filter((s) => s.grupos.length > 0);
+    }
     if (!manilha) return [{ chave: 'rua', nome: null, grupos: montar(daRua) }];
     return MANILHA_SUB_STREETS.map((s) => ({ chave: s.id, nome: s.name, grupos: montar(daRua.filter((d) => chaveTexto(getManilhaSubStreet(d)) === chaveTexto(s.name))) })).filter((s) => s.grupos.length > 0);
-  }, [daRua, memoria, busca, doMaior, manilha]);
+  }, [daRua, memoria, busca, doMaior, manilha, ruasDaCaixa, plano]);
 
   const id = (s: Secao, g: GrupoNumero) => `${s.chave}|${g.numeroChave}`;
   const todas = secoes.flatMap((s) => s.grupos.map((g) => ({ g, id: id(s, g), secao: s, situacao: situacaoDoGrupo(g) })));
@@ -128,6 +163,34 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
 
   return (
     <div className="rt">
+      {pedidas.map((c) => (
+        <button key={c.id} type="button" className="rt-porta" onClick={() => setVerMapa({ caixa: c.id, marcar: true })}>
+          <Traco d="mapa" /><span><b>Marcar as ruas: {c.nome}</b><small>O Hugo mandou o mapa para você completar</small></span><em>Abrir</em>
+        </button>
+      ))}
+      {caixaNoMapa && mapa.montado && (ruasDaCaixa.length > 1 || caixaNoMapa.pedida) && (
+        <button type="button" className="rt-porta" onClick={() => setVerMapa({ caixa: caixaNoMapa.id, marcar: !plano || plano.ordem.length < 2 })}>
+          <Traco d="mapa" />
+          <span>
+            <b>{plano && plano.ordem.length > 1 ? `${plural(plano.ordem.length, 'rua')} em ordem, ${passeio(plano.roteiro.metros)}` : 'Marcar as ruas no mapa'}</b>
+            <small>{plano?.faltam.length ? `${plural(plano.faltam.length, 'rua de hoje não está', 'ruas de hoje não estão')} no mapa` : plano ? 'A lista já segue o caminho' : 'Assim a lista segue o caminho mais curto'}</small>
+          </span>
+          <em>{plano?.faltam.length ? 'Marcar' : 'Ver'}</em>
+        </button>
+      )}
+      {verMapa && (
+        <TelaDoMapa
+          caixaId={verMapa.caixa} m={mapa} marcarJa={verMapa.marcar} plano={verMapa.caixa === caixaNoMapa?.id ? plano : null} hoje={verMapa.caixa === caixaNoMapa?.id ? deHoje : []}
+          onFechar={() => setVerMapa(null)}
+          onAbrirRua={(nome) => {
+            setVerMapa(null);
+            const s = secoes.find((x) => x.nome && idLogradouro(x.nome) === idLogradouro(nome));
+            const g = s?.grupos.find((x) => situacaoDoGrupo(x) === 'falta');
+            if (s && g) setEscolhida(id(s, g));
+            setTimeout(() => document.getElementById(`rua-${idLogradouro(nome).replace(/ /g, '-')}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150);
+          }}
+        />
+      )}
       {total > 6 && (
         <div className="rt-busca">
           <label><Traco d="lupa" /><input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Número, nome ou código" aria-label="Buscar número, nome ou código" /></label>
@@ -139,8 +202,8 @@ export function Rota({ pacotes, rua, ruas, onRua, onAdicionar, onMudar, onExclui
         const l = aFazer.filter((x) => x.secao === s);
         if (l.length === 0) return null;
         return (
-          <section key={s.chave}>
-            {s.nome && <h2 className="rt-secao">{s.nome}<span>{plural(l.length, 'parada')}</span></h2>}
+          <section key={s.chave} id={`rua-${s.chave.replace(/ /g, '-')}`} style={{ scrollMarginTop: '11rem' }}>
+            {s.nome && <h2 className="rt-secao">{s.ordem && <i className="ordem" style={{ fontStyle: 'normal' }}>{s.ordem}</i>}{s.nome}<span>{plural(l.length, 'parada')}</span></h2>}
             <ul className="rt-paradas">{l.map(parada)}</ul>
           </section>
         );

@@ -40,6 +40,9 @@ export function ruaRealDoPacote(d: DeliveryData): string {
   return isManilhaDelivery(d) ? getManilhaSubStreet(d) : ruaBaseDoPacote(d);
 }
 
+/** Nome da rua para separar e ordenar dentro de uma caixa: o que o HUB reconheceu, ou o que está escrito no pacote. */
+export const ruaNaCaixa = (d: DeliveryData): string => d.hub?.rua_nome || ruaRealDoPacote(d);
+
 export function pertenceARua(d: DeliveryData, rua: string): boolean {
   const chave = chaveTexto(rua);
   if (!chave) return false;

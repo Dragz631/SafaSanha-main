@@ -6,6 +6,7 @@
  * Trocar o transporte depois (fila, nuvem) não muda o domínio nem os contratos.
  */
 import type { AjudanteHub, DocumentoCarga, DocumentoEventos } from '../domain/cargaHub';
+import type { AcaoDoMapa, MapaDoHub } from '../domain/mapaDaCaixa';
 import { corpoNovaConta, type DadosNovaConta, type PapelConta } from '../domain/conta';
 import { bytesDaFoto } from '../fotos/bytes';
 import type { RespostaDaFoto, TipoFoto } from '../fotos/tipos';
@@ -45,6 +46,10 @@ export interface TransporteHub {
   /** Conta ao HUB por que as fotos não estão indo, para o defeito não ficar escondido no celular. */
   avisarFotoPresa(ajudanteId: string, motivo: string, quantas: number): Promise<void>;
   enviarEventos(doc: DocumentoEventos): Promise<{ aceitos: number; repetidos: number; recusados: { codigo: string; motivo: string }[] }>;
+  /** Mapa das regiões que estão com o ajudante. */
+  mapa(ajudanteId: string): Promise<MapaDoHub>;
+  /** O que ele marcou andando. Repetir não duplica. */
+  marcarNoMapa(e: { ajudanteId: string; regiaoId: string; acoes: AcaoDoMapa[] }): Promise<{ mapa: MapaDoHub; recusadas: string[] }>;
   /** O HUB já conhece este código? */
   consultarEtiqueta(e: CodigoDaEtiqueta): Promise<{ conhecido: boolean; dados: { destinatario: string; rua: string; numero: string; complemento: string } | null; impedimento: string | null }>;
   /** Põe o pacote da etiqueta na rota do ajudante. Repetir não duplica. */
@@ -149,6 +154,8 @@ export function transporteHttp(baseUrl: string, cred: CredenciaisConta = { token
     },
     avisarFotoPresa: async (ajudanteId, motivo, quantas) => void (await chamar('/fotos/presa', { ajudanteId, motivo: `${motivo} · ${navigator.userAgent}`.slice(0, 400), quantas })),
     enviarEventos: (doc) => chamar('/eventos', doc),
+    mapa: (id) => chamar(`/perfis/${encodeURIComponent(id)}/mapa`),
+    marcarNoMapa: (e) => chamar('/mapa', e),
     consultarEtiqueta: (e) => chamar('/etiquetas/consulta', e),
     registrarEtiqueta: (e) => chamar('/etiquetas', e),
   };

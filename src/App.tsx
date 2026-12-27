@@ -54,6 +54,7 @@ import {
   gravarSessaoConta,
 } from './utils/hubStorage';
 import { filaDeFotos, useFotos } from './fotos/fila';
+import { useMapaDoAjudante } from './mapa/estado';
 import { vigiarVersao } from './utils/versaoNova';
 import { AvisoDasFotos } from './fotos/FotosDaEntrega';
 import { ErroTransporte, gravarUrlHub, lerUrlHub, transporteHttp } from './utils/transporteHub';
@@ -574,6 +575,7 @@ function Conteudo() {
     const t = setTimeout(() => void contarEtiquetasRef.current(), DESFAZER_MS + 300);
     return () => clearTimeout(t);
   }, [etiquetasPendentes, ajudanteHub, transporte]);
+  const mapa = useMapaDoAjudante(transporte, ajudanteHub?.id ?? null, deliveries.find((d) => d.hub?.ajudante_id === ajudanteHub?.id)?.hub?.carga_id ?? '', (texto) => setRecado({ tipo: 'erro', texto }));
   const pendentesDeEnvio = saidaHub.filter((e) => !e.exportado_em).length;
   // Foto nova na fila, ou o HUB acabou de receber a entrega que ela esperava: tenta já.
   useEffect(() => {
@@ -842,6 +844,7 @@ function Conteudo() {
             hub={transporte && ajudanteHub ? { ajudanteId: ajudanteHub.id, consultar: (transportadora, codigo) => transporte.consultarEtiqueta({ ajudanteId: ajudanteHub.id, transportadora, codigo }).catch(() => null) } : null}
             guardando={guardando}
             onGuardando={setGuardando}
+            mapa={mapa}
           />
         )}
 
